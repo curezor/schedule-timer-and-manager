@@ -1,11 +1,1992 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Schedule Timer and Manager</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eaf6ec">
+<meta name="description" content="Ritme — pengelola rutinitas harian dengan timer dan hitung mundur durasi aktivitas.">
+<title>Ritme — Rutinitas Harian</title>
+<style>
+:root{color-scheme:light;--bg:#f3faf4;--surface:#fff;--panel:#e2f3e5;--panel2:#cfead5;--line:#c5e2cc;--text:#173b24;--muted:#587562;--green:#238747;--green2:#176d36;--green-dark:#14532d;--red:#b42318;--amber:#946200;--shadow:0 10px 28px rgba(23,80,42,.09)}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:linear-gradient(160deg,#f7fcf7 0%,#edf8ef 100%);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:max(16px,env(safe-area-inset-top)) 14px max(26px,env(safe-area-inset-bottom))}.shell{max-width:760px;margin:auto}button,input,textarea{font:inherit}button{border:0;cursor:pointer;font-weight:750;transition:transform .12s,background .12s,opacity .12s}button:active{transform:scale(.98)}button:disabled{opacity:.5;cursor:not-allowed}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 2px 18px}.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:43px;height:43px;border-radius:15px;background:var(--green);color:white;display:grid;place-items:center;font-size:25px;box-shadow:0 6px 18px #23874730}.brand-name{font-size:20px;font-weight:850;letter-spacing:.2px}.brand-sub{font-size:12px;color:var(--muted);margin-top:-3px}.date-chip{font-size:11px;font-weight:700;color:#376346;background:white;border:1px solid var(--line);border-radius:99px;padding:8px 11px;text-align:right}
+.hero{border:1px solid #bfdfc7;border-radius:24px;background:linear-gradient(135deg,#dff3e3,#c9e9d1);padding:21px;box-shadow:var(--shadow);overflow:hidden}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:19px}.stat{background:#ffffffb8;border:1px solid #c1dfc8;border-radius:15px;padding:11px}.stat strong{display:block;font-size:22px;line-height:1.2}.stat span{font-size:11px;color:var(--muted)}.progress{height:8px;background:#9bcaa6;border-radius:20px;overflow:hidden;margin-top:15px}.progress>div{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .25s}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:25px 2px 11px}h2{font-size:17px;margin:0;letter-spacing:-.2px}.muted{font-size:12px;color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:15px;box-shadow:var(--shadow)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{min-width:0;display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:11px;font-weight:750;color:#42664d}input,textarea{width:100%;min-width:0;border-radius:12px;border:1px solid #badcc3;background:white;color:var(--text);padding:10px 12px;outline:none}input{min-height:46px}textarea{resize:vertical;line-height:1.45}input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #2387471c}
+
+.time-box{position:relative;display:flex;align-items:center}
+.time-box input{padding-left:12px;padding-right:38px}
+.time-box input::-webkit-calendar-picker-indicator{position:absolute;right:0;top:0;width:40px;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;z-index:2}
+.time-box input:disabled::-webkit-calendar-picker-indicator{cursor:not-allowed;pointer-events:none}
+.time-box .time-icon{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--green);font-size:17px;line-height:1;font-family:"Segoe UI Symbol","Apple Color Emoji","Noto Color Emoji",system-ui,sans-serif;pointer-events:none;user-select:none;z-index:1}
+.time-box:has(input:disabled) .time-icon,.time-box.is-disabled .time-icon{opacity:.55}
+.temporary-option{display:flex;align-items:center;gap:9px;font-size:13px;color:#164a7a;cursor:pointer}.temporary-option input{width:19px;min-width:19px;min-height:19px;height:19px;margin:0;accent-color:#1976d2}.time.temporary{display:inline-flex;align-items:center;gap:6px;color:#d8ecff;background:linear-gradient(135deg,#123d70,#174f87);border:1px solid #2f80c7;border-radius:8px;padding:4px 8px;box-shadow:0 3px 10px rgba(20,83,145,.18)}.temp-tag{font-size:8px;letter-spacing:.55px;font-weight:900;color:#b8dcff;background:rgba(4,24,48,.45);border:1px solid rgba(154,203,247,.35);padding:2px 5px;border-radius:99px}
+
+.primary{background:var(--green);color:white;padding:12px 16px;border-radius:13px}.primary:hover{background:var(--green2)}.add{grid-column:1/-1;width:100%;margin-top:2px}.secondary{background:#fff;color:#245d35;border:1px solid var(--line);padding:9px 12px;border-radius:11px}.small{font-size:12px;padding:8px 12px}.toolbar{display:flex;gap:8px;align-items:center}
+
+.io-wrap{margin-top:10px}
+.io-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.io-bar button{min-height:42px;font-size:13px;border-radius:13px;box-shadow:0 4px 12px #20552d0a}
+.io-bar button:hover{background:#f5fbf6;border-color:#9bcdaa}
+.io-panel{margin-top:9px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 5px 16px #20552d0a;display:flex;flex-direction:column;gap:8px}
+.io-status{font-size:12px;font-weight:750;color:#2c5b3b}
+.csv-textarea{min-height:110px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+.io-btn-row{display:flex;gap:8px}
+.io-btn-row button{flex:1;min-height:40px;padding:9px 14px;font-size:13px;border-radius:11px}
+
+.activity-list{display:flex;flex-direction:column;gap:22px}.activity{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 5px 18px #20552d0a;display:flex;flex-direction:column;gap:8px;min-width:0}.activity:not(:last-child)::after{content:"";position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);width:2px;height:22px;background:repeating-linear-gradient(to bottom,#72b084 0 4px,transparent 4px 9px);pointer-events:none}.activity.running{background:linear-gradient(120deg,#d4efda,#e8f6eb);border-color:#9bcdaa}.activity.done{background:#edf7ee;border-color:#c9e3ce}
+.activity-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0}
+.activity-top{display:flex;gap:7px;align-items:center;flex-wrap:wrap;min-width:0}
+.point-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;border-radius:99px;background:#ffffffde;border:1px solid var(--line);color:var(--text);font-size:12px;font-weight:850;font-variant-numeric:tabular-nums;flex-shrink:0;line-height:1;position:relative;overflow:visible;transition:transform .12s,background-color .5s ease,border-color .5s ease}
+.point-chip.is-glowing{z-index:3}
+.point-chip:hover{border-color:#9bcdaa}
+.point-val{color:var(--text);position:relative;z-index:2;transition:color .4s ease}
+.sym-wrap{position:relative;display:inline-grid;place-items:center;width:24px;height:24px;flex-shrink:0;overflow:visible}
+.sym-glow-canvas{position:absolute;left:50%;top:50%;width:74px;height:74px;transform:translate(-50%,-50%);pointer-events:none;z-index:1;display:none}
+.point-sym{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:99px;font-size:14.5px;font-weight:800;line-height:1;border:1px solid transparent;user-select:none;position:relative;z-index:2;transition:color .5s ease,background-color .5s ease,border-color .5s ease}
+
+.activity-row{display:flex;justify-content:space-between;gap:12px;min-width:0}.activity-main{min-width:0;flex:1}.time{font-size:12px;font-weight:850;color:#42674d;letter-spacing:.4px}.badge{font-size:10px;font-weight:850;padding:4px 8px;border-radius:99px;background:#f5f8f5;color:#57705d}.badge.late{background:#fde8e7;color:#a32c24}.badge.running{background:#c0e7ca;color:#176d36}.badge.done{background:#d6edd9;color:#176d36}.badge.days{background:#e4f3e7;color:#1b6233;border:1px solid #bcdcc4;font-variant-numeric:tabular-nums}.name{font-size:16px;font-weight:800;overflow-wrap:anywhere;text-align:center}.detail{font-size:12px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums;text-align:center}.remaining{font-size:19px;line-height:1.2;font-weight:900;color:#176d36;font-variant-numeric:tabular-nums;margin-top:7px;letter-spacing:.4px;text-align:center}.duration-line{height:6px;background:#b8d9bf;border-radius:20px;overflow:hidden;margin-top:8px;max-width:330px}.duration-line>div{height:100%;background:var(--green);width:0;border-radius:20px}.actions{display:flex;align-items:center;gap:7px;align-self:center;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}.start{color:white;background:var(--green);border-radius:11px;padding:10px 12px;font-size:12px;white-space:nowrap}.note-btn{height:35px;border-radius:11px;background:#fff;color:#245d35;font-size:12px;padding:0 11px;white-space:nowrap}.note-btn.has-note{background:#dff1e3;border:1px solid #9bcdaa}.note-btn[aria-expanded="true"]{background:#cfead5}.edit{height:35px;border-radius:11px;background:#fff;color:#245d35;font-size:12px;padding:0 12px}.delete{width:35px;height:35px;border-radius:11px;background:#ffffffd9;color:#55715d;font-size:19px;display:grid;place-items:center}.delete:hover{background:#fde8e7;color:#a32c24}
+
+.note-editor{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px dashed #a9d2b3}
+.note-textarea{min-height:82px;font-size:13px;background:#fff}
+.note-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.note-actions-right{display:flex;gap:8px}
+.tasks-btn{display:inline-flex;align-items:center;gap:6px}
+.tasks-btn.has-tasks{background:#eef8f0;border-color:#9bcdaa}
+.task-badge{font-size:10px;font-weight:800;background:#d6edd9;color:#176d36;padding:2px 6px;border-radius:99px;font-variant-numeric:tabular-nums}
+
+.empty{padding:31px 17px;border:1px dashed #a9d2b3;border-radius:18px;text-align:center;color:var(--muted);background:#f9fdfa}.empty b{display:block;color:#245333;margin-bottom:4px}.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#174e2b;color:white;padding:11px 15px;border-radius:12px;box-shadow:var(--shadow);font-size:12px;font-weight:750;z-index:30;max-width:calc(100vw - 30px);text-align:center;transition:.2s}.toast.error{background:var(--red)}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:520px){.hero{padding:18px;border-radius:21px}.stats{gap:6px}.stat{padding:9px}.stat strong{font-size:19px}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field.full{grid-column:1/-1}.time-box input{padding-left:10px;padding-right:34px}.time-box .time-icon{right:10px}.activity-row{flex-direction:column;gap:10px}.actions{align-self:stretch;justify-content:flex-end}.actions .start{flex:1}.section-head{align-items:flex-start}.date-chip{font-size:10px;padding:7px 9px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.eyebrow{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:850;color:var(--green2)}h1{font-size:clamp(25px,6vw,34px);line-height:1.12;letter-spacing:-.8px;margin:7px 0}.hero p{font-size:13px;color:#456b50;margin:0;max-width:510px}
+.progress,.duration-line{direction:ltr;text-align:left}.progress{height:12px}.duration-line{height:12px;max-width:none;margin-top:8px}
+.progress>div,.duration-line>div{height:100%;margin:0;border-radius:20px;background:repeating-linear-gradient(45deg,#238747 0 8px,#55ad72 8px 16px);background-size:22.627px 100%;transition:width .25s linear}
+.progress>div.moving,.duration-line>div.moving{animation:zebra .8s linear infinite}
+@keyframes zebra{to{background-position:22.627px 0}}
+.form-actions{grid-column:1/-1;display:flex;gap:8px}.form-actions .primary{flex:1}[hidden]{display:none!important}
+.duration-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.unit{display:flex;align-items:center;gap:6px}
+input:disabled{opacity:.55}
+
+.overlay{position:fixed;inset:0;background:#0b2414a6;display:grid;place-items:center;padding:18px;z-index:20}
+.dialog{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:340px;overflow-wrap:anywhere;box-shadow:0 16px 40px #0b241438}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+
+#tasksBox{z-index:25}
+.tasks-dialog{max-width:460px;max-height:85vh;display:flex;flex-direction:column;gap:12px;padding:16px}
+.tasks-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tasks-head-info{min-width:0;flex:1}
+.tasks-head h3{margin:0;font-size:17px;line-height:1.25}
+.tasks-sub{font-size:12px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.tasks-head .delete{background:#f3faf4;flex-shrink:0}
+.task-add-row{display:flex;gap:8px;align-items:center}
+.task-add-row input{min-height:40px;padding:8px 11px;font-size:13px;flex:1}
+.task-add-row button{min-height:40px;white-space:nowrap;flex-shrink:0}
+.tasks-list{display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:46vh;min-height:48px;padding-right:2px}
+.task-entry{display:flex;align-items:stretch;gap:8px;min-width:0}
+.task-num-col{position:relative;display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;padding-top:14px}
+.task-num{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;line-height:1;font-size:13px;font-weight:800;color:#5c3d2e;font-variant-numeric:tabular-nums;user-select:none;position:relative;z-index:1}
+.task-entry:not(:last-child) .task-num-col::after{content:"";position:absolute;left:50%;transform:translateX(-50%);top:36px;bottom:-22px;width:2px;background-image:linear-gradient(to bottom,transparent 0%,transparent 25%,rgba(92,61,46,.42) 25%,rgba(92,61,46,.42) 75%,transparent 75%,transparent 100%);background-size:2px 8px;background-position:center top;background-repeat:no-repeat round;pointer-events:none}
+.task-item{flex:1;min-width:0;min-height:48px;display:flex;align-items:flex-start;gap:9px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.task-item.done{background:#edf7ee;border-color:#c9e3ce}
+.task-item.editing{flex-direction:column;align-items:stretch}
+.task-check{width:20px;height:20px;min-width:20px;min-height:20px;padding:0;margin:4px 0 0;flex-shrink:0;accent-color:var(--green);cursor:pointer;border-radius:6px}
+.task-check:focus{box-shadow:0 0 0 3px #2387471c}
+.task-check:disabled{cursor:default;opacity:.85}
+.task-text{flex:1;min-width:0;font-size:13.5px;line-height:1.4;margin-top:4.5px;overflow-wrap:anywhere}
+.task-text.is-done{text-decoration:none;color:#767676}
+.task-actions{display:flex;align-items:center;gap:5px;flex-shrink:0;margin-top:-1px}
+.task-edit{height:30px;border-radius:9px;background:#fff;color:#245d35;border:1px solid var(--line);font-size:11px;padding:0 9px}
+.task-edit:hover{background:#edf8ef}
+.task-del{width:30px;height:30px;border-radius:9px;background:#fff;color:#55715d;border:1px solid #d5e6d9;font-size:17px;display:grid;place-items:center;line-height:1;padding:0}
+.task-del:hover{background:#fde8e7;color:#a32c24;border-color:#f3c4c0}
+.task-edit-form{display:flex;flex-direction:column;gap:8px;width:100%}
+.task-edit-input{min-height:38px;padding:7px 10px;font-size:13px}
+.task-edit-actions{display:flex;justify-content:flex-end;gap:6px}
+.tasks-empty{text-align:center;font-size:13px;color:var(--muted);padding:18px 10px;border:1px dashed #b4d8bd;border-radius:12px;background:#f9fdfa}
+.tasks-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid #dceee0}
+
+@media(prefers-reduced-motion:reduce){.progress>div,.duration-line>div{animation:none!important}}
+</style>
 </head>
 <body>
-  <h1>Schedule Timer and Manager</h1>
+<main class="shell">
+<header><div class="brand"><div class="brand-mark">◷</div><div class="brand-name">Ritme</div></div><div class="date-chip" id="todayLabel"></div></header>
+<section class="hero"><div class="eyebrow">Satu langkah setiap waktu</div><h1>Jalani harimu,<br>selesaikan satu per satu.</h1><p>Mulai aktivitas, ikuti batas durasinya, dan biarkan timer menyelesaikannya otomatis.</p><div class="stats"><div class="stat"><strong id="statDone">0</strong><span>Selesai</span></div><div class="stat"><strong id="statTotal">0</strong><span>Aktivitas</span></div><div class="stat"><strong id="statPercent">0%</strong><span>Progres</span></div></div><div class="progress"><div id="progressFill"></div></div></section>
+<div class="section-head"><h2 id="formTitle">Tambah aktivitas</h2></div>
+<section class="panel"><form id="activityForm" class="form-grid" novalidate>
+<div class="field full"><label for="activityName">Nama aktivitas</label><input id="activityName" maxlength="70" autocomplete="off"></div>
+<div class="field"><label for="activityTime">Jam mulai</label><div class="time-box"><input id="activityTime" type="time" value="07:00"><span class="time-icon" aria-hidden="true">⏲︎</span></div></div>
+<div class="field"><label for="duration">Durasi</label><div class="time-box" id="durationBox"><input id="duration" type="time" value="00:30" min="00:01" max="23:59" step="60"><span class="time-icon" aria-hidden="true">⏱</span></div></div>
+<div class="field full" id="temporaryScheduleField" hidden><label class="temporary-option" for="temporarySchedule"><input id="temporarySchedule" type="checkbox"><span>Jadwalkan Sementara</span></label><div class="muted">Berlaku hari ini saja. Waktu sementara harus selalu lebih awal dari jadwal biasa; besok kembali normal.</div></div>
+<div class="form-actions"><button class="primary" id="submitButton" type="submit">Tambah</button><button class="secondary" id="cancelEdit" type="button" hidden>Batal</button></div>
+</form></section>
+
+<div class="io-wrap">
+  <div class="io-bar">
+    <button class="secondary" id="exportCsv" type="button">Backup</button>
+    <button class="secondary" id="importCsv" type="button">Restore</button>
+  </div>
+  <div class="io-panel" id="backupBox" hidden>
+    <div class="io-status" id="backupStatus">Membuat teks backup CSV…</div>
+    <textarea id="backupText" class="csv-textarea" readonly aria-label="Teks CSV backup" hidden></textarea>
+    <div class="io-btn-row">
+      <button class="primary" id="copyCsv" type="button" hidden>Copy</button>
+      <button class="secondary" id="closeBackup" type="button">Tutup</button>
+    </div>
+  </div>
+  <div class="io-panel" id="restoreBox" hidden>
+    <div class="io-status" id="restoreQuota">Kesempatan restore tersisa: 3/3</div>
+    <textarea id="restoreText" class="csv-textarea" placeholder="Tempel teks CSV mentah di sini..." aria-label="Teks CSV untuk restore"></textarea>
+    <div class="io-btn-row">
+      <button class="primary" id="restoreOk" type="button">OK</button>
+      <button class="secondary" id="restoreCancel" type="button">Batal</button>
+    </div>
+  </div>
+</div>
+
+<div class="section-head"><h2>Hari ini</h2></div>
+<section class="activity-list" id="activityList"></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<div class="overlay" id="confirmBox" hidden><div class="dialog"><p id="confirmText"></p><div class="dialog-actions"><button class="secondary" id="confirmNo">Batal</button><button class="primary" id="confirmYes">Hapus</button></div></div></div>
+<div class="overlay" id="tasksBox" hidden>
+  <div class="dialog tasks-dialog" role="dialog" aria-modal="true" aria-labelledby="tasksTitle">
+    <div class="tasks-head">
+      <div class="tasks-head-info">
+        <h3 id="tasksTitle">Tugas</h3>
+        <div class="tasks-sub" id="tasksActivityName"></div>
+      </div>
+      <button class="delete" id="tasksCloseX" type="button" aria-label="Tutup jendela tugas">×</button>
+    </div>
+    <form id="taskForm" class="task-add-row" novalidate>
+      <input id="taskInput" type="text" maxlength="120" autocomplete="off" placeholder="Tulis tugas baru...">
+      <button class="primary small" type="submit">Tambah</button>
+    </form>
+    <div class="tasks-list" id="tasksList"></div>
+    <div class="tasks-foot">
+      <span class="muted" id="tasksSummary">0/0 selesai</span>
+      <button class="secondary small" id="tasksClose" type="button">Tutup</button>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+const KEY_ACT = 'ritme.activities.v2', KEY_HIST = 'ritme.history.v2', KEY_LOCAL = 'ritme.localState.v1';
+const DEFAULT_CONSISTENCY = 3; // Kuning (netral)
+const RESTORE_LIMIT = 3;
+const RECOVERY_POINTS_PER_SCORE = 20;
+const MAX_LATE_PENALTY = 3.0; // Maksimal penurunan 3 tingkat per 1x terlambat
+const GLOW_SIZE = 74;
+const GLOW_CENTER = GLOW_SIZE / 2;
+const CONSISTENCY_NAMES = ['Merah tua', 'Merah', 'Jingga', 'Kuning', 'Biru', 'Ungu', 'Putih'];
+const CONSISTENCY_ALIAS = {
+  'merah tua': 0, 'merah_tua': 0, 'merah-tua': 0, 'darkred': 0,
+  'merah': 1, 'red': 1,
+  'jingga': 2, 'oranye': 2, 'orange': 2,
+  'kuning': 3, 'yellow': 3,
+  'biru': 4, 'blue': 4,
+  'ungu': 5, 'purple': 5,
+  'putih': 6, 'white': 6
+};
+const CONSISTENCY_STOPS = [
+  { sym: [0, 78, 24],   bg: [0, 42, 85],    border: [0, 38, 66] },   // 0 Merah tua
+  { sym: [0, 72, 51],   bg: [0, 93, 94],    border: [0, 94, 82] },   // 1 Merah
+  { sym: [21, 90, 48],  bg: [34, 100, 92],  border: [31, 97, 72] },  // 2 Jingga
+  { sym: [44, 100, 36], bg: [55, 97, 88],   border: [48, 96, 53] },  // 3 Kuning
+  { sym: [221, 83, 53], bg: [214, 95, 93],  border: [212, 96, 78] }, // 4 Biru
+  { sym: [262, 83, 58], bg: [251, 91, 95],  border: [252, 95, 85] }, // 5 Ungu
+  { sym: [262, 0, 100], bg: [152, 46, 13],  border: [195, 100, 96] } // 6 Putih
+];
+const DEEP_VIOLET_BG = [262, 48, 19];
+const DEEP_FOREST_BG = [152, 46, 13];
+const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+const $ = id => document.getElementById(id);
+const read = (key, fallback) => {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+};
+const makeId = (i = 0) => Date.now().toString(36) + i.toString(36) + Math.random().toString(36).slice(2, 8);
+const cleanTaskText = v => String(v ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, 120);
+const round2 = n => Math.round(n * 100) / 100;
+const clampConsistency = n => Math.max(0, Math.min(6, round2(Number(n) || 0)));
+const formatConsistency = n => String(round2(clampConsistency(n)));
+const formatNumber = n => String(round2(Math.max(0, Number(n) || 0)));
+const getConsistency = act => {
+  const n = Number(act && act.consistency);
+  return Number.isFinite(n) && n >= 0 && n <= 6 ? round2(n) : DEFAULT_CONSISTENCY;
+};
+const getPoints = act => {
+  const n = Number(act && act.points);
+  return Number.isInteger(n) && n >= 0 ? n : 0;
+};
+const getPoints2 = act => {
+  const n = Number(act && act.points2);
+  return Number.isFinite(n) && n >= 0 ? round2(n) : getPoints(act);
+};
+function addActivityPoints(act, amount) {
+  const n = Math.max(0, Number(amount) || 0);
+  act.points = getPoints(act) + n;
+  act.points2 = round2(getPoints2(act) + n);
+}
+function taskConsistencyGain(score) {
+  const current = clampConsistency(score);
+  if (current >= 6) return 0;
+  if (current < 4) return 0.6;
+  if (current < 5) return 0.3;
+  return 0.2;
+}
+function addTaskConsistencyProgress(act) {
+  const before = getConsistency(act);
+  const requested = taskConsistencyGain(before);
+  if (requested <= 0) return 0;
+  act.consistency = clampConsistency(before + requested);
+  return round2(act.consistency - before);
+}
+const describeConsistency = val => {
+  const v = clampConsistency(val);
+  const nearest = Math.round(v);
+  if (Math.abs(v - nearest) <= 0.08) return CONSISTENCY_NAMES[nearest];
+  const lo = Math.min(5, Math.floor(v));
+  return `${CONSISTENCY_NAMES[lo]}–${CONSISTENCY_NAMES[lo + 1]}`;
+};
+
+const pad = n => String(n).padStart(2, '0');
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const clock = t => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const hms = sec => `${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec % 3600 / 60))}:${pad(sec % 60)}`;
+const fmtDur = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+const durText = m => [m >= 60 ? `${Math.floor(m / 60)} jam` : '', m % 60 ? `${m % 60} menit` : ''].filter(Boolean).join(' ');
+const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+function getDueToday(timeStr, now) {
+  const d = new Date(now);
+  const [h, m] = String(timeStr || '00:00').split(':').map(Number);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h || 0, m || 0).getTime();
+}
+function isPastDueToday(timeStr, now = Date.now()) {
+  return now - getDueToday(timeStr, now) >= 60000;
+}
+function timeToMinutes(timeStr) {
+  const m = String(timeStr || '00:00').match(/^(\d{2}):(\d{2})$/);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+}
+function getTemporaryTime(activityId, at = Date.now()) {
+  const item = localState && localState.temporarySchedules && localState.temporarySchedules[activityId];
+  return item && item.date === dayKey(new Date(at)) && /^\d{2}:\d{2}$/.test(item.time || '') ? item.time : null;
+}
+function getActivityTime(act, at = Date.now()) {
+  return getTemporaryTime(act.id, at) || act.time;
+}
+
+function mixHsl(a, b, t) {
+  const k = Math.max(0, Math.min(1, t));
+  const h = a[1] === 0 ? b[0] : b[1] === 0 ? a[0] : a[0] + (b[0] - a[0]) * k;
+  const s = a[1] + (b[1] - a[1]) * k;
+  const l = a[2] + (b[2] - a[2]) * k;
+  return [h, s, l];
+}
+function hslToCss(hsl) {
+  const h = Math.round(((hsl[0] % 360) + 360) % 360);
+  const s = Math.round(Math.max(0, Math.min(100, hsl[1])));
+  const l = Math.round(Math.max(0, Math.min(100, hsl[2])));
+  return `hsl(${h}, ${s}%, ${l}%)`;
+}
+function getConsistencyPalette(val) {
+  const v = Math.max(0, Math.min(6, Number(val) || 0));
+  const lo = Math.min(5, Math.floor(v));
+  const t = v - lo;
+  const A = CONSISTENCY_STOPS[lo];
+  const B = CONSISTENCY_STOPS[lo + 1];
+
+  let symHsl, bgHsl, borderHsl;
+  let glowStrength = 0;
+  let chipBg = 'rgba(255, 255, 255, 0.88)';
+  let chipBorder = 'var(--line)';
+  let valColor = 'var(--text)';
+
+  if (lo < 5) {
+    symHsl = mixHsl(A.sym, B.sym, t);
+    bgHsl = mixHsl(A.bg, B.bg, t);
+    borderHsl = mixHsl(A.border, B.border, t);
+  } else {
+    glowStrength = t > 0 ? Math.pow(t, 0.65) : 0;
+    const symCurve = Math.pow(t, 0.5);
+    symHsl = [A.sym[0], A.sym[1] * (1 - t), A.sym[2] + (100 - A.sym[2]) * symCurve];
+    if (t <= 0.01) {
+      bgHsl = A.bg;
+      borderHsl = A.border;
+    } else {
+      const darkPhase = Math.max(0, Math.min(1, t / 0.85));
+      bgHsl = mixHsl(DEEP_VIOLET_BG, DEEP_FOREST_BG, darkPhase);
+      borderHsl = mixHsl([255, 78, 72], [195, 100, 96], darkPhase);
+      chipBg = hslToCss(mixHsl([262, 42, 18], [154, 44, 12], darkPhase));
+      chipBorder = `rgba(255, 255, 255, ${(0.45 + 0.5 * darkPhase).toFixed(2)})`;
+      valColor = '#f4fbf6';
+    }
+  }
+
+  return {
+    symColor: hslToCss(symHsl),
+    symBg: hslToCss(bgHsl),
+    symBorder: hslToCss(borderHsl),
+    glowStrength,
+    chipBg,
+    chipBorder,
+    valColor
+  };
+}
+
+function evaluateStartTiming(timeStr, startedAt, isGrace = false) {
+  const due = getDueToday(timeStr, startedAt);
+  const diffMs = startedAt - due;
+  if (diffMs < -5 * 60000) return { startTiming: 'early', lateMinutes: 0, lateMinutesExact: 0 };
+  if (diffMs < 60000) return { startTiming: 'ideal', lateMinutes: 0, lateMinutesExact: 0 };
+  if (isGrace) return { startTiming: 'grace', lateMinutes: 0, lateMinutesExact: 0 };
+  const exact = round2(Math.max(1, diffMs / 60000));
+  return { startTiming: 'late', lateMinutes: Math.max(1, Math.floor(diffMs / 60000)), lateMinutesExact: exact };
+}
+function calcLatePenalty(lateMinutesFloat) {
+  const m = Number(lateMinutesFloat) || 0;
+  if (m <= 0) return 0;
+  // 1m = -0.14, 5m = -0.30, 10m = -0.50, 15m = -0.70, 30m = -1.30, max = -3.00
+  return Math.min(MAX_LATE_PENALTY, round2(0.1 + m * 0.04));
+}
+function calcActivityPoints(startTiming, lateMinutes) {
+  if (startTiming === 'ideal') return 15;
+  if (startTiming === 'early' || startTiming === 'grace') return 12;
+  const late = Math.max(1, Number(lateMinutes) || 1);
+  return Math.max(1, 11 - Math.ceil(late / 5));
+}
+
+function sortTasks(tasks) {
+  if (!Array.isArray(tasks)) return [];
+  return tasks
+    .map((t, idx) => ({ t, idx }))
+    .sort((a, b) => {
+      const ta = Number.isFinite(Number(a.t && a.t.createdAt)) && Number(a.t.createdAt) > 0
+        ? Number(a.t.createdAt)
+        : Number.MAX_SAFE_INTEGER;
+      const tb = Number.isFinite(Number(b.t && b.t.createdAt)) && Number(b.t.createdAt) > 0
+        ? Number(b.t.createdAt)
+        : Number.MAX_SAFE_INTEGER;
+      if (ta !== tb) return ta - tb;
+      return a.idx - b.idx;
+    })
+    .map(x => x.t);
+}
+function nextCreatedAt(tasks) {
+  let max = Date.now();
+  if (Array.isArray(tasks)) {
+    for (const t of tasks) {
+      const c = Number(t && t.createdAt);
+      if (Number.isFinite(c) && c >= max) max = c + 1;
+    }
+  }
+  return max;
+}
+
+let activities = read(KEY_ACT, read('ritme.activities.v1', []));
+let history = read(KEY_HIST, read('ritme.history.v1', {}));
+// State khusus lokal WebView (tidak ikut diekspor saat Backup CSV)
+let localState = read(KEY_LOCAL, {});
+if (!Array.isArray(activities)) activities = [];
+if (!history || typeof history !== 'object' || Array.isArray(history)) history = {};
+if (!localState || typeof localState !== 'object' || Array.isArray(localState)) localState = {};
+if (!localState.graceDates || typeof localState.graceDates !== 'object' || Array.isArray(localState.graceDates)) {
+  localState.graceDates = {};
+}
+if (!localState.temporarySchedules || typeof localState.temporarySchedules !== 'object' || Array.isArray(localState.temporarySchedules)) {
+  localState.temporarySchedules = {};
+}
+localState.restoreCount = Number.isInteger(Number(localState.restoreCount)) && Number(localState.restoreCount) >= 0
+  ? Math.min(RESTORE_LIMIT, Number(localState.restoreCount)) : 0;
+const valid = m => Number.isInteger(m) && m >= 1 && m <= 1439;
+const validDays = d => Number.isInteger(d) && d >= 0;
+
+function saveLocalState() {
+  try {
+    localStorage.setItem(KEY_LOCAL, JSON.stringify(localState));
+  } catch { toast('Gagal menyimpan state lokal.', true); }
+}
+function isGraceToday(actId, now = Date.now()) {
+  if (!Object.prototype.hasOwnProperty.call(localState.graceDates, actId)) return false;
+  return localState.graceDates[actId] === dayKey(new Date(now));
+}
+function isGraceOnTimestamp(actId, ts) {
+  if (!Object.prototype.hasOwnProperty.call(localState.graceDates, actId)) return false;
+  return localState.graceDates[actId] === dayKey(new Date(ts));
+}
+function pruneGraceDates(now = Date.now()) {
+  const todayStr = dayKey(new Date(now));
+  const validIds = new Set(activities.map(a => a.id));
+  let changed = false;
+  for (const [id, dateStr] of Object.entries(localState.graceDates)) {
+    if (!validIds.has(id) || typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || dateStr < todayStr) {
+      delete localState.graceDates[id];
+      changed = true;
+    }
+  }
+  if (changed) saveLocalState();
+}
+
+function evaluateEffectiveConsistency(act, s, now) {
+  const base = getConsistency(act);
+  const graceToday = isGraceToday(act.id, now);
+  if (s.completedAt) {
+    return { effective: base, isPreview: false, willLose: false, isGrace: false, penalty: 0, lateMin: 0 };
+  }
+  if (s.startedAt && !s.completedAt) {
+    if (s.startTiming === 'late') {
+      const exact = s.lateMinutesExact ?? s.lateMinutes ?? 1;
+      const penalty = calcLatePenalty(exact);
+      return { effective: clampConsistency(base - penalty), isPreview: true, willLose: false, isGrace: false, penalty, lateMin: s.lateMinutes || 1 };
+    }
+    return {
+      effective: base,
+      isPreview: false,
+      willLose: false,
+      isGrace: s.startTiming === 'grace',
+      penalty: 0,
+      lateMin: 0
+    };
+  }
+  const due = getDueToday(getActivityTime(act, now), now);
+  if (now - due >= 60000) {
+    if (graceToday) {
+      return { effective: base, isPreview: false, willLose: false, isGrace: true, penalty: 0, lateMin: 0 };
+    }
+    const exact = (now - due) / 60000;
+    const penalty = calcLatePenalty(exact);
+    return {
+      effective: base,
+      isPreview: false,
+      willLose: true,
+      isGrace: false,
+      penalty,
+      lateMin: Math.max(1, Math.floor(exact))
+    };
+  }
+  return { effective: base, isPreview: false, willLose: false, isGrace: false, penalty: 0, lateMin: 0 };
+}
+
+let migrated = false;
+activities = activities.map(a => {
+  const durationMinutes = valid(Number(a.durationMinutes)) ? Number(a.durationMinutes) : 30;
+  let completedDays = Number(a.completedDays);
+  const hasDays = a.completedDays !== undefined && validDays(completedDays);
+  if (!hasDays) {
+    completedDays = 0;
+    for (const states of Object.values(history)) {
+      const s = states && states[a.id];
+      if (s && s.completedAt) {
+        completedDays++;
+        s.counted = true;
+      }
+    }
+    migrated = true;
+  }
+  const note = typeof a.note === 'string' ? a.note : '';
+  const rawTasks = Array.isArray(a.tasks) ? a.tasks : [];
+  if (!Array.isArray(a.tasks)) migrated = true;
+  const baseTime = Date.now() - rawTasks.length * 1000;
+  const tasks = sortTasks(
+    rawTasks
+      .filter(t => t && typeof t === 'object' && cleanTaskText(t.text))
+      .map((t, i) => {
+        const hasTime = t.createdAt !== undefined && Number.isFinite(Number(t.createdAt)) && Number(t.createdAt) > 0;
+        if (!hasTime) migrated = true;
+        return {
+          id: typeof t.id === 'string' && t.id ? t.id : makeId(i),
+          text: cleanTaskText(t.text),
+          done: !!t.done,
+          createdAt: hasTime ? Number(t.createdAt) : baseTime + i
+        };
+      })
+  );
+  const hasPoints = a.points !== undefined && Number.isInteger(Number(a.points)) && Number(a.points) >= 0;
+  const points = hasPoints ? Number(a.points) : 0;
+  const rawPoints2 = Number(a.points2);
+  const hasPoints2 = a.points2 !== undefined && Number.isFinite(rawPoints2) && rawPoints2 >= 0;
+  const points2 = hasPoints2 ? round2(rawPoints2) : points;
+  const rawCons = Number(a.consistency);
+  const hasCons = a.consistency !== undefined && Number.isFinite(rawCons) && rawCons >= 0 && rawCons <= 6;
+  const consistency = hasCons ? round2(rawCons) : DEFAULT_CONSISTENCY;
+  if (!hasPoints || !hasPoints2 || !hasCons) migrated = true;
+  return { ...a, durationMinutes, completedDays, note, tasks, points, points2, consistency };
+});
+for (const states of Object.values(history)) {
+  if (!states || typeof states !== 'object') continue;
+  for (const a of activities) {
+    const s = states[a.id];
+    if (s && s.startedAt && !s.completedAt && !s.endsAt) {
+      s.endsAt = s.startedAt + a.durationMinutes * 60000;
+    }
+    if (s && s.startedAt && !s.startTiming) {
+      Object.assign(s, evaluateStartTiming(a.time, s.startedAt, isGraceOnTimestamp(a.id, s.startedAt)));
+    }
+    if (s && s.completedAt && !s.counted) {
+      s.counted = true;
+    }
+  }
+}
+pruneGraceDates(Date.now());
+
+let editingId = null, deletingId = null, openNoteId = null, noteDraft = '';
+let confirmMode = 'delete', recoveryTargetId = null;
+let tasksModalId = null, editingTaskId = null, taskEditDraft = '';
+let listHTML = '', toastTimer, backupTimer, copyTimer;
+let whiteGlowRaf = 0;
+const glowTargets = new Map();
+
+function drawWhiteGlowFrame(item, ts) {
+  const { ctx, dpr, symEl, chipEl, strength, orbBg, seed } = item;
+  const s = Math.max(0, Math.min(1, strength)) * 0.9;
+  const sec = ts * 0.001 + seed;
+  const pulse = 0.8 + 0.2 * Math.sin(sec * 2.8);
+  const cx = GLOW_CENTER;
+  const cy = GLOW_CENTER;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, GLOW_SIZE, GLOW_SIZE);
+
+  // 1. Pendaran luar kuning-emas agar kontras jelas di atas kartu hijau muda
+  const outerR = 26 + 10 * s * pulse;
+  const bloom = ctx.createRadialGradient(cx, cy, 4, cx, cy, outerR);
+  bloom.addColorStop(
+    0,
+    `rgba(255,250,150,${(0.95 * s * 0.95).toFixed(3)})`
+  );
+
+  bloom.addColorStop(
+    0.36,
+    `rgba(255,225,40,${(0.75 * s * pulse * 0.95).toFixed(3)})`
+  );
+
+  bloom.addColorStop(
+    0.64,
+    `rgba(255,195,0,${(0.45 * s * pulse * 0.95).toFixed(3)})`
+  );
+  bloom.addColorStop(1, 'rgba(255,188,0,0)');
+  ctx.fillStyle = bloom;
+  ctx.beginPath();
+  ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2. Berkas sinar kuning-emas berputar lembut di sekitar simbol
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(sec * 0.5);
+  const rayCount = 6;
+  for (let i = 0; i < rayCount; i++) {
+    const angle = (i / rayCount) * Math.PI * 2;
+    const baseLen = i % 2 === 0 ? 29 : 22;
+    const rLen = 11 + (baseLen + 3.5 * Math.sin(sec * 3.2 + i * 1.4) - 11) * (0.45 + 0.55 * s);
+    ctx.save();
+    ctx.rotate(angle);
+    const rg = ctx.createLinearGradient(8, 0, rLen, 0);
+    rg.addColorStop(0, `rgba(255,247,195,${(0.95 * s).toFixed(3)})`);
+    rg.addColorStop(0.55, `rgba(255,218,75,${(0.62 * s * pulse).toFixed(3)})`);
+    rg.addColorStop(1, 'rgba(255,188,0,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.moveTo(8, -1.9);
+    ctx.lineTo(rLen, 0);
+    ctx.lineTo(8, 1.9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // 3. Cincin gelombang cahaya membesar & memudar
+  const ringPhase = (sec * 0.55) % 1;
+  const ringR = 11.5 + ringPhase * 20;
+  const ringAlpha = (1 - ringPhase) * (1 - ringPhase) * 0.85 * s;
+  if (ringAlpha > 0.02) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255,222,75,${ringAlpha.toFixed(3)})`;
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+  }
+
+  // 4. Bola latar gelap kontras di belakang simbol + kilau dalam lembut
+  const orbR = 11.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, orbR, 0, Math.PI * 2);
+  ctx.fillStyle = orbBg;
+  ctx.fill();
+
+  const innerGlow = ctx.createRadialGradient(cx, cy, 1, cx, cy, orbR);
+  innerGlow.addColorStop(0, `rgba(255,235,120,${(0.24 * s * pulse).toFixed(3)})`);
+  innerGlow.addColorStop(0.7, `rgba(255,188,0,${(0.14 * s).toFixed(3)})`);
+  innerGlow.addColorStop(1, 'rgba(255,188,0,0)');
+  ctx.fillStyle = innerGlow;
+  ctx.fill();
+
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = `rgba(255,224,85,${((0.45 + 0.55 * s) * 0.9).toFixed(3)})`;
+  ctx.stroke();
+
+  // 5. Pendaran langsung pada teks simbol & kapsul poin
+  const power = s * pulse;
+  symEl.style.textShadow =
+    `0 0 ${(3 + 3 * power).toFixed(1)}px rgba(255,250,150,0.855), ` +
+    `0 0 ${(7 + 6 * power).toFixed(1)}px rgba(255,225,40,${((0.7 + 0.3 * power) * 0.95).toFixed(2)}), ` +
+    `0 0 ${(14 + 10 * power).toFixed(1)}px rgba(255,195,0,${((0.45 + 0.45 * power) * 0.85).toFixed(2)})`;
+
+  chipEl.style.boxShadow =
+    `0 0 ${(6 + 7 * power).toFixed(1)}px rgba(255,225,145,${(0.65 * s).toFixed(2)}), ` +
+    `0 0 ${(14 + 10 * power).toFixed(1)}px rgba(255,188,0,${(0.38 * power).toFixed(2)}), ` +
+    `0 3px 10px rgba(8,28,18,${(0.28 + 0.1 * s).toFixed(2)})`;
+}
+function clearWhiteGlow(symEl, chipEl, canvas) {
+  symEl.style.textShadow = 'none';
+  symEl.style.boxShadow = 'none';
+  if (chipEl) chipEl.style.boxShadow = 'none';
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    canvas.style.display = 'none';
+  }
+}
+function tickWhiteGlow(ts) {
+  whiteGlowRaf = 0;
+  if (document.hidden || !glowTargets.size) return;
+  for (const [symEl, item] of glowTargets) {
+    if (!symEl.isConnected) {
+      glowTargets.delete(symEl);
+      continue;
+    }
+    drawWhiteGlowFrame(item, ts);
+  }
+  if (glowTargets.size && !(reducedMotionQuery && reducedMotionQuery.matches)) {
+    whiteGlowRaf = requestAnimationFrame(tickWhiteGlow);
+  }
+}
+function syncWhiteGlowLoop() {
+  if (!glowTargets.size) {
+    if (whiteGlowRaf) {
+      cancelAnimationFrame(whiteGlowRaf);
+      whiteGlowRaf = 0;
+    }
+    return;
+  }
+  if (reducedMotionQuery && reducedMotionQuery.matches) {
+    for (const [, item] of glowTargets) {
+      if (item.symEl.isConnected) drawWhiteGlowFrame(item, 1800);
+    }
+    return;
+  }
+  if (!whiteGlowRaf && !document.hidden) {
+    whiteGlowRaf = requestAnimationFrame(tickWhiteGlow);
+  }
+}
+
+function updateCardPointVisuals(chipEl, info) {
+  const symEl = chipEl.querySelector('.point-sym');
+  const valEl = chipEl.querySelector('.point-val');
+  const canvas = chipEl.querySelector('.sym-glow-canvas');
+  if (!symEl || !valEl || !canvas) return;
+  const pal = getConsistencyPalette(info.effective);
+  const glowing = pal.glowStrength > 0.01;
+
+  const sig = `${glowing ? 1 : 0}|${pal.symColor}|${pal.symBg}|${pal.symBorder}|${pal.chipBg}|${pal.chipBorder}|${pal.valColor}`;
+  if (chipEl.dataset.palSig !== sig) {
+    chipEl.dataset.palSig = sig;
+    symEl.style.color = pal.symColor;
+    if (glowing) {
+      symEl.style.backgroundColor = 'transparent';
+      symEl.style.borderColor = 'transparent';
+      chipEl.classList.add('is-glowing');
+    } else {
+      symEl.style.backgroundColor = pal.symBg;
+      symEl.style.borderColor = pal.symBorder;
+      chipEl.classList.remove('is-glowing');
+    }
+    chipEl.style.backgroundColor = pal.chipBg;
+    chipEl.style.borderColor = pal.chipBorder;
+    valEl.style.color = pal.valColor;
+  }
+
+  const label = describeConsistency(info.effective);
+  let titleText = `Konsistensi: ${label} (${formatConsistency(info.effective)}/6)`;
+  if (info.isPreview) {
+    titleText += ` · berjalan telat ${info.lateMin} mnt (-${formatConsistency(info.penalty)})`;
+  } else if (info.willLose) {
+    titleText += ` · jika mulai sekarang -${formatConsistency(info.penalty)} krn telat ${info.lateMin} mnt`;
+  } else if (info.isGrace) {
+    titleText += ' · tanpa penalti hari ini';
+  }
+  if (chipEl.title !== titleText) chipEl.title = titleText;
+
+  if (glowing) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const targetW = Math.round(GLOW_SIZE * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetW) {
+      canvas.width = targetW;
+      canvas.height = targetW;
+    }
+    canvas.style.display = 'block';
+    const existing = glowTargets.get(symEl);
+    const item = existing || {
+      chipEl,
+      symEl,
+      canvas,
+      ctx: canvas.getContext('2d'),
+      dpr,
+      seed: Math.random() * 100,
+      strength: pal.glowStrength,
+      orbBg: pal.symBg
+    };
+    item.chipEl = chipEl;
+    item.dpr = dpr;
+    item.strength = pal.glowStrength;
+    item.orbBg = pal.symBg;
+    glowTargets.set(symEl, item);
+
+    if (!existing) {
+      drawWhiteGlowFrame(item, reducedMotionQuery && reducedMotionQuery.matches ? 1800 : performance.now());
+    } else if (reducedMotionQuery && reducedMotionQuery.matches) {
+      drawWhiteGlowFrame(item, 1800);
+    }
+  } else {
+    if (glowTargets.has(symEl)) glowTargets.delete(symEl);
+    clearWhiteGlow(symEl, chipEl, canvas);
+  }
+}
+
+function csvCell(v) {
+  const s = String(v ?? '');
+  return /[",;\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+function serializeTasks(tasks) {
+  if (!Array.isArray(tasks) || !tasks.length) return '';
+  return sortTasks(tasks)
+    .map(t => ({ text: cleanTaskText(t && t.text), done: !!(t && t.done) }))
+    .filter(t => t.text)
+    .map(t => `${t.done ? '[x]' : '[ ]'} ${t.text}`)
+    .join('\n');
+}
+function parseTasksCell(raw, lineNo) {
+  const s = String(raw ?? '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  if (!s.trim()) return { tasks: [] };
+  const lines = s.split('\n').map(l => l.trim()).filter(Boolean);
+  const baseTime = Date.now() - lines.length * 1000;
+  const tasks = [];
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^\[( |x|X)\]\s+(.+)$/);
+    if (!m) {
+      return { error: `Baris ${lineNo}: format tugas tidak valid (gunakan "[ ] teks" atau "[x] teks"). Restore dibatalkan.` };
+    }
+    const text = cleanTaskText(m[2]);
+    if (!text) {
+      return { error: `Baris ${lineNo}: teks tugas kosong. Restore dibatalkan.` };
+    }
+    tasks.push({ id: makeId(i), text, done: m[1].toLowerCase() === 'x', createdAt: baseTime + i });
+  }
+  return { tasks };
+}
+function parseConsistencyCell(raw, lineNo) {
+  const s = String(raw ?? '').trim().toLowerCase();
+  if (!s) return { consistency: DEFAULT_CONSISTENCY };
+  const numStr = s.replace(',', '.');
+  if (/^\d+(?:\.\d{1,4})?$/.test(numStr)) {
+    const n = Number(numStr);
+    if (Number.isFinite(n) && n >= 0 && n <= 6) return { consistency: round2(n) };
+    return { error: `Baris ${lineNo}: nilai konsistensi harus 0–6. Restore dibatalkan.` };
+  }
+  if (Object.prototype.hasOwnProperty.call(CONSISTENCY_ALIAS, s)) {
+    return { consistency: CONSISTENCY_ALIAS[s] };
+  }
+  return { error: `Baris ${lineNo}: konsistensi tidak valid. Restore dibatalkan.` };
+}
+function buildBackupCsv() {
+  const header = 'nama aktivitas,waktu aktivitas,durasi aktivitas,jumlah hari,catatan,tugas,poin,konsistensi,poin pemulihan';
+  const rows = [...activities]
+    .sort((a, b) => a.time.localeCompare(b.time))
+    .map(a => [
+      csvCell(a.name),
+      csvCell(a.time),
+      csvCell(fmtDur(a.durationMinutes)),
+      csvCell(Number(a.completedDays) || 0),
+      csvCell(a.note || ''),
+      csvCell(serializeTasks(a.tasks)),
+      csvCell(getPoints(a)),
+      csvCell(formatConsistency(getConsistency(a))),
+      csvCell(getPoints2(a))
+    ].join(','));
+  return [header, ...rows].join('\n');
+}
+function parseCSV(text) {
+  const clean = String(text ?? '').replace(/^\uFEFF/, '');
+  let commas = 0, semis = 0, q = false;
+  for (let i = 0; i < clean.length; i++) {
+    const c = clean[i];
+    if (c === '"') {
+      if (q && clean[i + 1] === '"') i++;
+      else q = !q;
+    } else if (!q && (c === '\r' || c === '\n')) {
+      if (commas > 0 || semis > 0) break;
+    } else if (!q && c === ',') commas++;
+    else if (!q && c === ';') semis++;
+  }
+  const sep = semis > commas ? ';' : ',';
+  const rows = [];
+  let row = [], field = '', inQuotes = false, afterQuote = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (inQuotes) {
+      if (ch === '"' && clean[i + 1] === '"') { field += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; afterQuote = true; }
+      else field += ch;
+    } else if (afterQuote) {
+      if (ch === ' ' || ch === '\t') continue;
+      if (ch === sep) {
+        row.push(field);
+        field = '';
+        afterQuote = false;
+      } else if (ch === '\r' || ch === '\n') {
+        if (ch === '\r' && clean[i + 1] === '\n') i++;
+        row.push(field);
+        if (row.some(cell => cell.trim() !== '')) rows.push(row);
+        row = [];
+        field = '';
+        afterQuote = false;
+      } else {
+        return { error: 'Format tanda kutip CSV tidak valid. Restore dibatalkan.' };
+      }
+    } else if (ch === '"' && field.trim() === '') {
+      field = '';
+      inQuotes = true;
+    } else if (ch === sep) {
+      row.push(field);
+      field = '';
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && clean[i + 1] === '\n') i++;
+      row.push(field);
+      if (row.some(cell => cell.trim() !== '')) rows.push(row);
+      row = [];
+      field = '';
+    } else if (ch === '"') {
+      return { error: 'Tanda kutip CSV tidak valid. Restore dibatalkan.' };
+    } else {
+      field += ch;
+    }
+  }
+  if (inQuotes) return { error: 'Tanda kutip CSV belum ditutup. Restore dibatalkan.' };
+  row.push(field);
+  if (row.some(cell => cell.trim() !== '')) rows.push(row);
+  return { rows };
+}
+function parseTime(raw) {
+  const m = String(raw || '').trim().match(/^(\d{1,2})[:.](\d{2})(?::\d{2})?$/);
+  if (!m) return null;
+  const h = Number(m[1]), min = Number(m[2]);
+  return h >= 0 && h <= 23 && min >= 0 && min <= 59 ? `${pad(h)}:${pad(min)}` : null;
+}
+function parseDuration(raw) {
+  const s = String(raw || '').trim().toLowerCase();
+  if (!s) return null;
+  const hm = s.match(/^(\d{1,2})[:.](\d{2})(?::\d{2})?$/);
+  if (hm) {
+    const mins = Number(hm[1]) * 60 + Number(hm[2]);
+    return valid(mins) ? mins : null;
+  }
+  if (/^\d+$/.test(s)) {
+    const mins = Number(s);
+    return valid(mins) ? mins : null;
+  }
+  const j = s.match(/(\d+)\s*(?:jam|j|h)/);
+  const m = s.match(/(\d+)\s*(?:menit|mnt|m)/);
+  if (j || m) {
+    const mins = (j ? Number(j[1]) * 60 : 0) + (m ? Number(m[1]) : 0);
+    return valid(mins) ? mins : null;
+  }
+  return null;
+}
+function parseBackupCSV(raw) {
+  if (!String(raw ?? '').trim()) {
+    return { error: 'Teks CSV kosong. Restore dibatalkan.' };
+  }
+  const parsed = parseCSV(raw);
+  if (parsed.error) return { error: parsed.error };
+  const rows = parsed.rows;
+  if (!rows.length) {
+    return { error: 'Tidak ada data CSV yang valid. Restore dibatalkan.' };
+  }
+
+  const first = rows[0].map(c => c.trim().toLowerCase());
+  const isHeader = /(nama|aktivitas|kegiatan|activity)/.test(first[0] || '') && !parseTime(rows[0][1]);
+  let startIdx = 0;
+
+  if (isHeader) {
+    if (first.length < 3 || first.length > 9) {
+      return { error: 'Header CSV tidak sesuai format. Restore dibatalkan.' };
+    }
+    if (!/(waktu|jam|time|mulai)/.test(first[1] || '') || !/(durasi|duration)/.test(first[2] || '')) {
+      return { error: 'Kolom header CSV tidak sesuai. Restore dibatalkan.' };
+    }
+    if (first.length >= 4 && first[3] && !/(hari|day|count|jumlah|counter|total)/.test(first[3])) {
+      return { error: 'Kolom jumlah hari pada header tidak valid. Restore dibatalkan.' };
+    }
+    if (first.length >= 5 && first[4] && !/(catatan|note|keterangan)/.test(first[4])) {
+      return { error: 'Kolom catatan pada header tidak valid. Restore dibatalkan.' };
+    }
+    if (first.length >= 6 && first[5] && !/(tugas|task|todo|checklist|daftar)/.test(first[5])) {
+      return { error: 'Kolom tugas pada header tidak valid. Restore dibatalkan.' };
+    }
+    if (first.length >= 7 && first[6] && !/(poin|point|skor|score)/.test(first[6])) {
+      return { error: 'Kolom poin pada header tidak valid. Restore dibatalkan.' };
+    }
+    if (first.length >= 8 && first[7] && !/(konsistensi|consistency|warna|level|tier)/.test(first[7])) {
+      return { error: 'Kolom konsistensi pada header tidak valid. Restore dibatalkan.' };
+    }
+    if (first.length >= 9 && first[8] && !/(poin|point|saldo|pemulihan|recovery)/.test(first[8])) {
+      return { error: 'Kolom poin pemulihan pada header tidak valid. Restore dibatalkan.' };
+    }
+    if (rows.length < 2) {
+      return { error: 'CSV hanya berisi header tanpa aktivitas. Restore dibatalkan.' };
+    }
+    startIdx = 1;
+  }
+
+  const items = [];
+  for (let i = startIdx; i < rows.length; i++) {
+    const row = rows[i];
+    const lineNo = i + 1;
+    if (row.length < 3 || row.length > 9) {
+      return { error: `Baris ${lineNo}: jumlah kolom tidak valid (${row.length}). Restore dibatalkan.` };
+    }
+    const name = row[0].trim().slice(0, 70);
+    const time = parseTime(row[1]);
+    const durationMinutes = parseDuration(row[2]);
+    if (!name) return { error: `Baris ${lineNo}: nama aktivitas kosong. Restore dibatalkan.` };
+    if (!time) return { error: `Baris ${lineNo}: jam mulai tidak valid. Restore dibatalkan.` };
+    if (!durationMinutes) return { error: `Baris ${lineNo}: durasi tidak valid. Restore dibatalkan.` };
+
+    let completedDays = 0;
+    if (row.length >= 4 && row[3].trim() !== '') {
+      const rawDays = row[3].trim();
+      if (!/^\d+$/.test(rawDays) || !Number.isSafeInteger(Number(rawDays))) {
+        return { error: `Baris ${lineNo}: jumlah hari tidak valid. Restore dibatalkan.` };
+      }
+      completedDays = Number(rawDays);
+    }
+
+    const note = row.length >= 5 ? row[4].replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim() : '';
+    let tasks = [];
+    if (row.length >= 6) {
+      const parsedTasks = parseTasksCell(row[5], lineNo);
+      if (parsedTasks.error) return { error: parsedTasks.error };
+      tasks = parsedTasks.tasks;
+    }
+
+    let points = 0;
+    if (row.length >= 7 && row[6].trim() !== '') {
+      const rawPts = row[6].trim();
+      if (!/^\d+$/.test(rawPts) || !Number.isSafeInteger(Number(rawPts))) {
+        return { error: `Baris ${lineNo}: poin tidak valid. Restore dibatalkan.` };
+      }
+      points = Number(rawPts);
+    }
+
+    let consistency = DEFAULT_CONSISTENCY;
+    if (row.length >= 8) {
+      const parsedCons = parseConsistencyCell(row[7], lineNo);
+      if (parsedCons.error) return { error: parsedCons.error };
+      consistency = parsedCons.consistency;
+    }
+
+    let points2 = points;
+    if (row.length >= 9 && row[8].trim() !== '') {
+      const rawPts2 = row[8].trim().replace(',', '.');
+      if (!/^\d+(?:\.\d{1,2})?$/.test(rawPts2) || !Number.isFinite(Number(rawPts2)) || Number(rawPts2) < 0) {
+        return { error: `Baris ${lineNo}: poin pemulihan tidak valid. Restore dibatalkan.` };
+      }
+      points2 = round2(Number(rawPts2));
+    }
+
+    items.push({ name, time, durationMinutes, completedDays, note, tasks, points, points2, consistency });
+  }
+
+  if (!items.length) {
+    return { error: 'Tidak ada aktivitas valid di teks CSV. Restore dibatalkan.' };
+  }
+  return { items };
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  const ta = $('backupText');
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  return ok;
+}
+
+function closeRestore() {
+  $('restoreText').value = '';
+  $('restoreBox').hidden = true;
+}
+function updateRestoreQuota() {
+  const used = Math.max(0, Math.min(RESTORE_LIMIT, Number(localState.restoreCount) || 0));
+  const remaining = RESTORE_LIMIT - used;
+  $('restoreQuota').textContent = `Kesempatan restore tersisa: ${remaining}/${RESTORE_LIMIT} (sudah digunakan ${used}x)`;
+}
+function closeBackup() {
+  clearTimeout(backupTimer);
+  clearTimeout(copyTimer);
+  $('exportCsv').disabled = false;
+  $('backupBox').hidden = true;
+  $('backupText').value = '';
+  $('backupText').hidden = true;
+  $('copyCsv').hidden = true;
+  $('copyCsv').textContent = 'Copy';
+}
+
+function currentTasksActivity() {
+  return tasksModalId ? activities.find(x => x.id === tasksModalId) || null : null;
+}
+function closeTasksModal() {
+  tasksModalId = null;
+  editingTaskId = null;
+  taskEditDraft = '';
+  $('taskInput').value = '';
+  $('tasksList').innerHTML = '';
+  $('tasksBox').hidden = true;
+}
+function renderTasksModal() {
+  const act = currentTasksActivity();
+  if (!act) {
+    closeTasksModal();
+    return;
+  }
+  act.tasks = sortTasks(act.tasks);
+  $('tasksActivityName').textContent = act.name;
+  const total = act.tasks.length;
+  const doneCount = act.tasks.filter(t => t.done).length;
+  $('tasksSummary').textContent = `${doneCount}/${total} selesai`;
+
+  if (!total) {
+    $('tasksList').innerHTML = '<div class="tasks-empty">Belum ada tugas.</div>';
+    return;
+  }
+
+  $('tasksList').innerHTML = act.tasks.map((t, idx) => {
+    const tid = esc(t.id);
+    const numCol = `<div class="task-num-col" aria-hidden="true"><span class="task-num">${idx + 1}</span></div>`;
+    if (editingTaskId === t.id && !t.done) {
+      return `<div class="task-entry" data-task-row="${tid}">
+        ${numCol}
+        <div class="task-item editing">
+          <form class="task-edit-form" data-task-edit-form="${tid}" novalidate>
+            <input type="text" class="task-edit-input" data-task-edit-input="${tid}" maxlength="120" autocomplete="off" aria-label="Edit teks tugas">
+            <div class="task-edit-actions">
+              <button class="primary small" type="submit">Simpan</button>
+              <button class="secondary small" type="button" data-task-action="edit-cancel" data-task-id="${tid}">Batal</button>
+            </div>
+          </form>
+        </div>
+      </div>`;
+    }
+    return `<div class="task-entry" data-task-row="${tid}">
+      ${numCol}
+      <div class="task-item${t.done ? ' done' : ''}">
+        <input type="checkbox" class="task-check" data-task-action="check" data-task-id="${tid}" ${t.done ? 'checked disabled' : ''} aria-label="${t.done ? 'Tugas selesai: ' : 'Selesaikan '}${esc(t.text)}">
+        <span class="task-text${t.done ? ' is-done' : ''}">${esc(t.text)}</span>
+        <div class="task-actions">
+          ${t.done ? '' : `<button class="task-edit" type="button" data-task-action="edit" data-task-id="${tid}">Edit</button>`}
+          <button class="task-del" type="button" data-task-action="delete" data-task-id="${tid}" aria-label="Hapus ${esc(t.text)}">×</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  if (editingTaskId) {
+    const editInput = [...$('tasksList').querySelectorAll('input[data-task-edit-input]')].find(el => el.dataset.taskEditInput === editingTaskId);
+    if (editInput) {
+      editInput.value = taskEditDraft;
+      editInput.focus();
+      editInput.setSelectionRange(editInput.value.length, editInput.value.length);
+    }
+  }
+}
+function openTasksModal(activityId) {
+  const act = activities.find(x => x.id === activityId);
+  if (!act) return;
+  tasksModalId = act.id;
+  editingTaskId = null;
+  taskEditDraft = '';
+  $('taskInput').value = '';
+  renderTasksModal();
+  $('tasksBox').hidden = false;
+  $('taskInput').focus();
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY_ACT, JSON.stringify(activities));
+    localStorage.setItem(KEY_HIST, JSON.stringify(history));
+  } catch { toast('Gagal menyimpan data.', true); }
+}
+if (migrated) save();
+
+function getLocalNotifications() {
+  return window.Capacitor?.Plugins?.LocalNotifications ||
+    window.Capacitor?.LocalNotifications ||
+    window.LocalNotifications || null;
+}
+function notificationIdFor(activityId) {
+  // Pertahankan ID timer lama agar jadwal versi sebelumnya ikut terganti.
+  let hash = 2166136261;
+  for (const ch of String(activityId)) {
+    hash ^= ch.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) % 2147483646 + 1;
+}
+const NOTIFICATION_LOOKAHEAD_DAYS = 7;
+const REMINDER_TYPES = ['before10', 'atTime', 'late30'];
+function hashNotificationId(value) {
+  let hash = 2166136261;
+  for (const ch of String(value)) {
+    hash ^= ch.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) % 2147483646 + 1;
+}
+function reminderNotificationId(activityId, dateStr, type) {
+  return hashNotificationId(`ritme-reminder|${activityId}|${dateStr}|${type}`);
+}
+function dateKeyOffset(offset, from = new Date()) {
+  const d = new Date(from);
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + offset);
+  return dayKey(d);
+}
+function scheduledTimeForDate(dateStr, timeStr) {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const [hour, minute] = String(timeStr || '00:00').split(':').map(Number);
+  return new Date(year, month - 1, day, hour || 0, minute || 0, 0, 0).getTime();
+}
+function reminderNotificationIdsForDay(activityId, dateStr) {
+  return REMINDER_TYPES.map(type => ({ id: reminderNotificationId(activityId, dateStr, type) }));
+}
+async function requestNotificationPermission(plugin, ask = false) {
+  let permission = await plugin.checkPermissions();
+  if (permission && permission.display !== 'granted' && ask) {
+    permission = await plugin.requestPermissions();
+  }
+  if (!permission || permission.display !== 'granted') {
+    if (ask) toast('Izin notifikasi belum diberikan. Aktifkan notifikasi Ritme di pengaturan Android.', true);
+    return false;
+  }
+  return true;
+}
+async function cancelActivityRemindersForDay(activityId, dateStr) {
+  const plugin = getLocalNotifications();
+  if (!plugin) return;
+  try {
+    await plugin.cancel({ notifications: reminderNotificationIdsForDay(activityId, dateStr) });
+  } catch (error) {
+    console.warn('Gagal membatalkan pengingat jadwal:', error);
+  }
+}
+async function cancelActivityNotifications(activityId) {
+  const plugin = getLocalNotifications();
+  if (!plugin) return;
+  const ids = [{ id: notificationIdFor(activityId) }];
+  for (let offset = -1; offset <= NOTIFICATION_LOOKAHEAD_DAYS + 1; offset++) {
+    ids.push(...reminderNotificationIdsForDay(activityId, dateKeyOffset(offset)));
+  }
+  try {
+    await plugin.cancel({ notifications: ids });
+  } catch (error) {
+    console.warn('Gagal membatalkan notifikasi aktivitas:', error);
+  }
+}
+async function scheduleTimerNotification(act, state) {
+  const plugin = getLocalNotifications();
+  if (!plugin) return;
+  const id = notificationIdFor(act.id);
+  try {
+    await plugin.cancel({ notifications: [{ id }] }).catch(() => {});
+    if (!state || !state.endsAt || state.completedAt || state.endsAt <= Date.now()) return;
+    if (!(await requestNotificationPermission(plugin, true))) return;
+    await plugin.schedule({
+      notifications: [{
+        id,
+        title: '◷ Ritme — Aktivitas Selesai',
+        body: `Waktunya selesai! Aktivitas ${act.name} sudah mencapai batas durasi.`,
+        schedule: { at: new Date(state.endsAt), allowWhileIdle: true },
+        extra: { activityId: act.id, kind: 'finish' }
+      }]
+    });
+  } catch (error) {
+    console.error('Gagal menjadwalkan notifikasi timer:', error);
+    toast('Notifikasi selesai tidak bisa dijadwalkan. Periksa plugin dan izin alarm Android.', true);
+  }
+}
+async function performActivityNotificationSync(options = {}) {
+  const plugin = getLocalNotifications();
+  if (!plugin) return;
+  const askPermission = !!options.askPermission;
+  try {
+    if (!(await requestNotificationPermission(plugin, askPermission))) return;
+
+    const now = Date.now();
+    const cancelIds = [];
+    for (const act of activities) {
+      for (let offset = -1; offset <= NOTIFICATION_LOOKAHEAD_DAYS + 1; offset++) {
+        cancelIds.push(...reminderNotificationIdsForDay(act.id, dateKeyOffset(offset)));
+      }
+      cancelIds.push({ id: notificationIdFor(act.id) });
+    }
+    if (cancelIds.length) {
+      await plugin.cancel({ notifications: cancelIds }).catch(error => {
+        console.warn('Tidak semua jadwal notifikasi lama berhasil dibersihkan:', error);
+      });
+    }
+
+    const notifications = [];
+    const reminderSpecs = [
+      {
+        type: 'before10',
+        offset: -10 * 60000,
+        title: '⏰ Ritme — 10 Menit Lagi',
+        body: act => `Aktivitas ${act.name} dimulai 10 menit lagi. Siapkan diri!`
+      },
+      {
+        type: 'atTime',
+        offset: 0,
+        title: '🔥 Ritme — Waktunya Mulai',
+        body: act => `Sekarang waktunya memulai aktivitas ${act.name}.`
+      },
+      {
+        type: 'late30',
+        offset: 30 * 60000,
+        title: '⚠️ Ritme — Terlambat 30 Menit',
+        body: act => `Aktivitas ${act.name} belum dimulai. Sudah 30 menit lewat dari jadwal.`
+      }
+    ];
+
+    // Siapkan pengingat untuk hari ini dan 6 hari berikutnya.
+    for (const act of activities) {
+      for (let offset = 0; offset < NOTIFICATION_LOOKAHEAD_DAYS; offset++) {
+        const dateStr = dateKeyOffset(offset);
+        const noon = scheduledTimeForDate(dateStr, '12:00');
+        const effectiveTime = getActivityTime(act, noon);
+        const dueAt = scheduledTimeForDate(dateStr, effectiveTime);
+        const state = (history[dateStr] || {})[act.id];
+        if (state && (state.startedAt || state.completedAt)) continue;
+
+        for (const spec of reminderSpecs) {
+          const at = dueAt + spec.offset;
+          if (at <= now) continue;
+          notifications.push({
+            id: reminderNotificationId(act.id, dateStr, spec.type),
+            title: spec.title,
+            body: spec.body(act),
+            schedule: { at: new Date(at), allowWhileIdle: true },
+            extra: { activityId: act.id, date: dateStr, kind: spec.type }
+          });
+        }
+      }
+    }
+
+    // Notifikasi selesai dihitung dari waktu tombol Mulai + durasi aktivitas.
+    for (const states of Object.values(history)) {
+      if (!states || typeof states !== 'object') continue;
+      for (const [activityId, state] of Object.entries(states)) {
+        if (!state || !state.startedAt || state.completedAt || !(state.endsAt > now)) continue;
+        const act = activities.find(item => item.id === activityId);
+        if (!act) continue;
+        notifications.push({
+          id: notificationIdFor(act.id),
+          title: '◷ Ritme — Aktivitas Selesai',
+          body: `Waktunya selesai! Aktivitas ${act.name} sudah mencapai batas durasi.`,
+          schedule: { at: new Date(state.endsAt), allowWhileIdle: true },
+          extra: { activityId: act.id, kind: 'finish' }
+        });
+      }
+    }
+
+    if (notifications.length) await plugin.schedule({ notifications });
+    console.log(`Ritme: ${notifications.length} notifikasi dijadwalkan untuk ${NOTIFICATION_LOOKAHEAD_DAYS} hari ke depan.`);
+  } catch (error) {
+    console.error('Gagal menjadwalkan pengingat Ritme:', error);
+    toast('Pengingat Ritme gagal dijadwalkan. Periksa plugin, izin notifikasi, dan izin alarm Android.', true);
+  }
+}
+let notificationSyncQueue = Promise.resolve();
+function scheduleActivityNotifications(options = {}) {
+  // Serialkan sinkronisasi supaya dua pemanggilan berdekatan tidak saling
+  // membatalkan lalu menimpa jadwal notifikasi satu sama lain.
+  notificationSyncQueue = notificationSyncQueue
+    .catch(() => {})
+    .then(() => performActivityNotificationSync(options));
+  return notificationSyncQueue;
+}
+async function restoreRunningNotifications() {
+  // Nama fungsi dipertahankan agar pemanggilan lama tetap berfungsi.
+  await scheduleActivityNotifications({ askPermission: true });
+}
+async function cancelTimerNotification(activityId) {
+  const plugin = getLocalNotifications();
+  if (!plugin) return;
+  try { await plugin.cancel({ notifications: [{ id: notificationIdFor(activityId) }] }); }
+  catch (error) { console.warn('Gagal membatalkan notifikasi:', error); }
+}
+
+function openRecoveryConfirm(act) {
+  const score = getConsistency(act);
+  const missing = Math.max(0, round2(DEFAULT_CONSISTENCY - score));
+  const wallet = getPoints2(act);
+  const recoverable = Math.min(missing, wallet / RECOVERY_POINTS_PER_SCORE);
+  const cost = round2(recoverable * RECOVERY_POINTS_PER_SCORE);
+  recoveryTargetId = act.id;
+  confirmMode = 'recovery';
+  $('confirmText').textContent = recoverable > 0
+    ? `Pulihkan konsistensi ${act.name} dari ${formatConsistency(score)} ke ${formatConsistency(score + recoverable)}? Biaya ${formatNumber(cost)} poin pemulihan. Saldo saat ini ${formatNumber(wallet)}.`
+    : `Konsistensi ${act.name} masih ${formatConsistency(score)}/6, tetapi saldo poin pemulihan tidak cukup. Perlu ${formatNumber(round2(missing * RECOVERY_POINTS_PER_SCORE))} poin untuk pulih ke 3.`;
+  $('confirmNo').textContent = 'Tidak';
+  $('confirmYes').textContent = recoverable > 0 ? 'Ya, pulihkan' : 'OK';
+  $('confirmYes').disabled = recoverable <= 0;
+  $('confirmBox').hidden = false;
+}
+function applyRecovery() {
+  const act = activities.find(item => item.id === recoveryTargetId);
+  if (!act) return toast('Aktivitas tidak ditemukan.', true);
+  const current = getConsistency(act);
+  if (current >= DEFAULT_CONSISTENCY) return toast('Konsistensi sudah netral atau lebih tinggi.');
+  const balance = getPoints2(act);
+  const missing = round2(DEFAULT_CONSISTENCY - current);
+  const restored = Math.min(missing, balance / RECOVERY_POINTS_PER_SCORE);
+  if (restored <= 0) return toast('Poin pemulihan tidak cukup.', true);
+  const cost = round2(restored * RECOVERY_POINTS_PER_SCORE);
+  act.consistency = clampConsistency(current + restored);
+  act.points2 = Math.max(0, round2(balance - cost));
+  save();
+  render();
+  toast(`Konsistensi pulih +${formatConsistency(restored)} menjadi ${formatConsistency(act.consistency)}/6. Terpakai ${formatNumber(cost)} poin pemulihan.`);
+}
+
+function toast(message, isError = false) {
+  const el = $('toast');
+  el.textContent = message;
+  el.classList.toggle('error', isError);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), isError ? 3800 : 3000);
+}
+function stateFor(id) {
+  for (const states of Object.values(history)) {
+    const s = states && states[id];
+    if (s && s.startedAt && !s.completedAt) return s;
+  }
+  return (history[dayKey(new Date())] || {})[id] || {};
+}
+function getTaskDayState(actId) {
+  for (const states of Object.values(history)) {
+    const s = states && states[actId];
+    if (s && s.startedAt && !s.completedAt) return s;
+  }
+  const key = dayKey(new Date());
+  history[key] = history[key] || {};
+  history[key][actId] = history[key][actId] || {};
+  return history[key][actId];
+}
+function expire(now) {
+  let changed = false;
+  let lastMsg = '';
+  for (const states of Object.values(history)) {
+    if (!states || typeof states !== 'object') continue;
+    for (const [actId, s] of Object.entries(states)) {
+      if (!s || typeof s !== 'object') continue;
+      if (s.startedAt && !s.completedAt && s.endsAt <= now) {
+        s.completedAt = s.endsAt;
+        changed = true;
+        if (!s.counted) {
+          const act = activities.find(x => x.id === actId);
+          if (act) {
+            act.completedDays = (Number(act.completedDays) || 0) + 1;
+            if (!s.startTiming) {
+              Object.assign(s, evaluateStartTiming(getActivityTime(act, s.startedAt), s.startedAt, isGraceOnTimestamp(act.id, s.startedAt)));
+            }
+            const earned = calcActivityPoints(s.startTiming, s.lateMinutes);
+            addActivityPoints(act, earned);
+            s.pointsEarned = earned;
+
+            let consNote = '';
+            if (!s.consistencyUpdated) {
+              const prev = getConsistency(act);
+              if (s.startTiming === 'late') {
+                const penalty = calcLatePenalty(s.lateMinutesExact ?? s.lateMinutes);
+                act.consistency = clampConsistency(prev - penalty);
+                s.consistencyUpdated = true;
+                s.consistencyDelta = round2(act.consistency - prev);
+                if (act.consistency < prev) {
+                  consNote = ` · Konsistensi ${formatConsistency(s.consistencyDelta)} (${describeConsistency(act.consistency)})`;
+                }
+              }
+            }
+            if (now - s.endsAt < 5000) {
+              lastMsg = `"${act.name}" selesai (+${earned} poin${consNote}).`;
+            }
+          }
+          s.counted = true;
+        }
+      }
+    }
+  }
+  if (changed) save();
+  if (lastMsg) toast(lastMsg);
+}
+function findNoteInput(id) {
+  return [...$('activityList').querySelectorAll('textarea[data-note-input]')].find(el => el.dataset.noteInput === id) || null;
+}
+
+function render() {
+  const now = Date.now();
+  pruneGraceDates(now);
+  expire(now);
+  const today = new Date(now);
+  const live = {};
+  let done = 0, partial = 0, running = false;
+  const html = [...activities].sort((a, b) => getActivityTime(a, now).localeCompare(getActivityTime(b, now))).map(a => {
+    const s = stateFor(a.id);
+    const total = a.durationMinutes * 60000;
+    const displayTime = getActivityTime(a, now);
+    const isTemporaryTime = !!getTemporaryTime(a.id, now);
+    const due = getDueToday(displayTime, now);
+    const graceToday = isGraceToday(a.id, now);
+    const id = esc(a.id);
+    const days = Number(a.completedDays) || 0;
+    const pts = getPoints(a);
+    const consInfo = evaluateEffectiveConsistency(a, s, now);
+    const hasNote = !!(a.note && a.note.trim());
+    const isNoteOpen = openNoteId === a.id;
+    const taskList = Array.isArray(a.tasks) ? a.tasks : [];
+    const taskTotal = taskList.length;
+    const taskDone = taskList.filter(t => t.done).length;
+    let badge = 'Akan datang', cls = '', card = '', detail, width = null, remaining = '';
+    if (s.completedAt) {
+      done++; badge = 'Selesai'; cls = card = 'done'; width = 100;
+      detail = `Selesai pukul ${clock(s.completedAt)}`;
+    } else if (s.startedAt) {
+      running = true; badge = 'Berjalan'; cls = card = 'running';
+      width = Math.min(100, Math.max(0, (now - s.startedAt) / (s.endsAt - s.startedAt) * 100));
+      partial += width / 100;
+      remaining = hms(Math.max(0, Math.ceil((s.endsAt - now) / 1000)));
+      detail = `${durText(a.durationMinutes)}, selesai pukul ${clock(s.endsAt)}`;
+    } else if (now < due) {
+      detail = `Mulai dalam ${hms(Math.ceil((due - now) / 1000))}`;
+    } else if (now - due < 60000) {
+      badge = 'Waktunya mulai'; detail = durText(a.durationMinutes);
+    } else if (graceToday) {
+      badge = 'Siap mulai'; detail = durText(a.durationMinutes);
+    } else {
+      badge = 'Terlambat'; cls = 'late';
+      detail = `Terlambat ${hms(Math.floor((now - due) / 1000))}`;
+    }
+    live[a.id] = { detail, width, remaining, total, pts, consInfo };
+    return `<article class="activity ${card}" data-card="${id}">
+      <div class="activity-head">
+        <div class="activity-top"><span class="time${isTemporaryTime ? ' temporary' : ''}"${isTemporaryTime ? ' title="Jadwal sementara hari ini"' : ''}>${esc(displayTime)}${isTemporaryTime ? '<span class="temp-tag">SEMENTARA</span>' : ''}</span><span class="badge ${cls}">${badge}</span><span class="badge days" title="Total hari aktivitas selesai">${days} hari</span></div>
+        <button class="point-chip" type="button" data-action="consistency-info" data-id="${id}"><span class="point-val">${pts}</span><span class="sym-wrap" aria-hidden="true"><canvas class="sym-glow-canvas" width="148" height="148"></canvas><span class="point-sym">ঌ</span></span></button>
+      </div>
+      <div class="activity-row"><div class="activity-main">
+      <div class="name">${esc(a.name)}</div><div class="detail"></div>
+      ${s.startedAt && !s.completedAt ? '<div class="remaining" aria-label="Sisa waktu"></div>' : ''}
+      ${width === null ? '' : `<div class="duration-line"><div class="${card === 'running' ? 'moving' : ''}"></div></div>`}
+      </div><div class="actions">${s.startedAt || s.completedAt ? '' : `<button class="start" data-action="start" data-id="${id}">Mulai</button>`}
+      <button class="note-btn${hasNote ? ' has-note' : ''}" data-action="note" data-id="${id}" aria-expanded="${isNoteOpen}">${hasNote ? 'Catatan •' : 'Catatan'}</button>
+      <button class="edit" data-action="edit" data-id="${id}">Edit</button>
+      <button class="delete" aria-label="Hapus ${esc(a.name)}" data-action="delete" data-id="${id}">×</button></div></div>
+      ${isNoteOpen ? `<div class="note-editor"><textarea class="note-textarea" data-note-input="${id}" rows="3" placeholder="Tulis catatan aktivitas..."></textarea><div class="note-actions"><button class="secondary small tasks-btn${taskTotal ? ' has-tasks' : ''}" type="button" data-action="tasks" data-id="${id}">Tugas${taskTotal ? ` <span class="task-badge">${taskDone}/${taskTotal}</span>` : ''}</button><div class="note-actions-right"><button class="primary small" type="button" data-action="note-save" data-id="${id}">Simpan</button><button class="secondary small" type="button" data-action="note-cancel" data-id="${id}">Batal</button></div></div></div>` : ''}</article>`;
+  }).join('') || '<div class="empty"><b>Belum ada aktivitas</b></div>';
+
+  if (html !== listHTML) {
+    const activeEl = document.activeElement;
+    const wasNoteFocused = activeEl && activeEl.matches && activeEl.matches('textarea[data-note-input]') && activeEl.dataset.noteInput === openNoteId;
+    const selStart = wasNoteFocused ? activeEl.selectionStart : null;
+    const selEnd = wasNoteFocused ? activeEl.selectionEnd : null;
+    listHTML = html;
+    glowTargets.clear();
+    $('activityList').innerHTML = html;
+    if (openNoteId) {
+      const ta = findNoteInput(openNoteId);
+      if (ta) {
+        ta.value = noteDraft;
+        if (wasNoteFocused) {
+          ta.focus({ preventScroll: true });
+          if (selStart !== null && selEnd !== null) ta.setSelectionRange(selStart, selEnd);
+        }
+      }
+    }
+  }
+  for (const card of $('activityList').querySelectorAll('[data-card]')) {
+    const v = live[card.dataset.card];
+    card.querySelector('.detail').textContent = v.detail;
+    const rem = card.querySelector('.remaining');
+    if (rem) rem.textContent = v.remaining;
+    const bar = card.querySelector('.duration-line>div');
+    if (bar) bar.style.width = `${v.width}%`;
+    const chip = card.querySelector('.point-chip');
+    if (chip) {
+      const valEl = chip.querySelector('.point-val');
+      if (valEl && valEl.textContent !== String(v.pts)) valEl.textContent = String(v.pts);
+      updateCardPointVisuals(chip, v.consInfo);
+      chip.setAttribute('aria-label', `${v.pts} poin, konsistensi ${describeConsistency(v.consInfo.effective)}`);
+    }
+  }
+  syncWhiteGlowLoop();
+
+  const n = activities.length;
+  const percent = n ? (done + partial) / n * 100 : 0;
+  $('todayLabel').textContent = today.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' });
+  $('statDone').textContent = done;
+  $('statTotal').textContent = n;
+  $('statPercent').textContent = `${Math.floor(percent)}%`;
+  $('progressFill').style.width = `${percent}%`;
+  $('progressFill').classList.toggle('moving', running);
+  if (editingId) lockDuration();
+}
+function lockDuration() {
+  const s = stateFor(editingId);
+  const locked = !!(s.startedAt && !s.completedAt);
+  $('duration').disabled = locked;
+  $('durationBox').classList.toggle('is-disabled', locked);
+}
+function resetForm() {
+  editingId = null;
+  $('activityForm').reset();
+  $('duration').disabled = false;
+  $('durationBox').classList.remove('is-disabled');
+  $('formTitle').textContent = 'Tambah aktivitas';
+  $('submitButton').textContent = 'Tambah';
+  $('cancelEdit').hidden = true;
+  $('temporaryScheduleField').hidden = true;
+  $('temporarySchedule').checked = false;
+}
+
+$('activityForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = $('activityName').value.trim(), time = $('activityTime').value;
+  const [h, m] = $('duration').value.split(':').map(Number);
+  const durationMinutes = h * 60 + m;
+  if (!name || !/^\d{2}:\d{2}/.test(time)) return toast('Isi nama dan jam mulai.', true);
+  if (!valid(durationMinutes)) return toast('Durasi tidak valid.', true);
+  const now = Date.now();
+  const old = activities.find(a => a.id === editingId);
+  let createdGraced = false;
+  if (old) {
+    const s = stateFor(old.id);
+    const useTemporary = $('temporarySchedule').checked;
+    if (useTemporary) {
+      const todayStr = dayKey(new Date(now));
+      const proposedMinutes = timeToMinutes(time);
+      const regularMinutes = timeToMinutes(old.time);
+      if (proposedMinutes >= regularMinutes) {
+        return toast('Jadwal sementara harus lebih awal dari jadwal biasa.', true);
+      }
+      localState.temporarySchedules[old.id] = { date: todayStr, time };
+      Object.assign(old, { name });
+      saveLocalState();
+    } else {
+      Object.assign(old, { name, time });
+      delete localState.temporarySchedules[old.id];
+      saveLocalState();
+      if (!isPastDueToday(time, now) && Object.prototype.hasOwnProperty.call(localState.graceDates, old.id)) {
+        delete localState.graceDates[old.id];
+      }
+    }
+    if (!(s.startedAt && !s.completedAt)) old.durationMinutes = durationMinutes;
+  } else {
+    const newAct = {
+      id: makeId(),
+      name,
+      time,
+      durationMinutes,
+      completedDays: 0,
+      note: '',
+      tasks: [],
+      points: 0,
+      points2: 0,
+      consistency: DEFAULT_CONSISTENCY
+    };
+    activities.push(newAct);
+    if (isPastDueToday(time, now)) {
+      localState.graceDates[newAct.id] = dayKey(new Date(now));
+      createdGraced = true;
+      saveLocalState();
+    }
+  }
+  save(); resetForm(); render();
+  void scheduleActivityNotifications({ askPermission: false });
+  toast(old ? 'Perubahan disimpan.' : createdGraced ? 'Aktivitas ditambahkan (tanpa penalti hari ini).' : 'Aktivitas ditambahkan.');
+});
+$('cancelEdit').addEventListener('click', resetForm);
+$('temporarySchedule').addEventListener('change', () => {
+  const act = activities.find(item => item.id === editingId);
+  if (!act) return;
+  if (!$('temporarySchedule').checked) {
+    $('activityTime').value = act.time;
+  } else if (timeToMinutes($('activityTime').value) >= timeToMinutes(act.time)) {
+    $('activityTime').value = getActivityTime(act, Date.now());
+  }
+});
+
+$('exportCsv').addEventListener('click', () => {
+  if (!activities.length) return toast('Belum ada aktivitas untuk dibackup.', true);
+  closeRestore();
+  clearTimeout(backupTimer);
+  clearTimeout(copyTimer);
+  $('backupBox').hidden = false;
+  $('backupStatus').textContent = 'Membuat teks backup CSV…';
+  $('backupText').hidden = true;
+  $('copyCsv').hidden = true;
+  $('copyCsv').textContent = 'Copy';
+  $('exportCsv').disabled = true;
+
+  backupTimer = setTimeout(() => {
+    const csv = buildBackupCsv();
+    $('backupText').value = csv;
+    $('backupText').hidden = false;
+    $('copyCsv').hidden = false;
+    $('backupStatus').textContent = `${activities.length} aktivitas siap disalin.`;
+    $('exportCsv').disabled = false;
+  }, 150);
+});
+$('copyCsv').addEventListener('click', async () => {
+  const csv = $('backupText').value;
+  if (!csv) return;
+  const copied = await copyText(csv);
+  if (copied) {
+    $('copyCsv').textContent = 'Tersalin!';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { $('copyCsv').textContent = 'Copy'; }, 1800);
+    toast('Teks CSV berhasil disalin.');
+  } else {
+    toast('Pilih teks CSV lalu salin manual (Ctrl+C).', true);
+  }
+});
+$('closeBackup').addEventListener('click', closeBackup);
+
+$('importCsv').addEventListener('click', () => {
+  const used = Number(localState.restoreCount) || 0;
+  if (used >= RESTORE_LIMIT) return toast('Jatah restore sudah habis (3/3). Jatah hanya reset setelah aplikasi di-uninstall lalu dipasang kembali.', true);
+  closeBackup();
+  updateRestoreQuota();
+  $('restoreBox').hidden = false;
+  $('restoreText').focus();
+});
+$('restoreCancel').addEventListener('click', closeRestore);
+$('restoreOk').addEventListener('click', () => {
+  const raw = $('restoreText').value;
+  const result = parseBackupCSV(raw);
+  if ((Number(localState.restoreCount) || 0) >= RESTORE_LIMIT) {
+    closeRestore();
+    return toast('Jatah restore sudah habis (3/3).', true);
+  }
+  if (result.error) {
+    closeRestore();
+    toast(result.error, true);
+    return;
+  }
+  const now = Date.now();
+  const todayStr = dayKey(new Date(now));
+  const previousActivityIds = activities.map(item => item.id);
+  for (const activityId of previousActivityIds) void cancelActivityNotifications(activityId);
+  activities = result.items.map((item, i) => ({ id: makeId(i), ...item, points2: item.points2 ?? item.points ?? 0 }));
+  history = {};
+  localState.graceDates = {};
+  localState.temporarySchedules = {};
+  localState.restoreCount = Math.min(RESTORE_LIMIT, (Number(localState.restoreCount) || 0) + 1);
+  for (const a of activities) {
+    if (isPastDueToday(a.time, now)) {
+      localState.graceDates[a.id] = todayStr;
+    }
+  }
+  openNoteId = null;
+  noteDraft = '';
+  closeTasksModal();
+  if (editingId) resetForm();
+  closeRestore();
+  saveLocalState();
+  save();
+  render();
+  void scheduleActivityNotifications({ askPermission: false });
+  updateRestoreQuota();
+  toast(`Restore selesai. ${activities.length} aktivitas dipulihkan. Jatah tersisa ${RESTORE_LIMIT - localState.restoreCount}/${RESTORE_LIMIT}.`);
+});
+
+$('activityList').addEventListener('input', event => {
+  const ta = event.target.closest('textarea[data-note-input]');
+  if (ta && ta.dataset.noteInput === openNoteId) noteDraft = ta.value;
+});
+$('activityList').addEventListener('click', event => {
+  const button = event.target.closest('button[data-action]');
+  const a = button && activities.find(x => x.id === button.dataset.id);
+  if (!a) return;
+  const action = button.dataset.action;
+  if (action === 'consistency-info') {
+    if (getConsistency(a) >= DEFAULT_CONSISTENCY) {
+      toast(`${a.name}: konsistensi sudah ${formatConsistency(getConsistency(a))}/6. Pemulihan hanya tersedia jika di bawah 3.`);
+    } else {
+      openRecoveryConfirm(a);
+    }
+  } else if (action === 'start') {
+    const s = stateFor(a.id), now = Date.now(), key = dayKey(new Date(now));
+    if (s.startedAt || s.completedAt) return;
+    history[key] = history[key] || {};
+    const prev = history[key][a.id] || {};
+    const { startTiming, lateMinutes, lateMinutesExact } = evaluateStartTiming(getActivityTime(a, now), now, isGraceToday(a.id, now));
+    history[key][a.id] = {
+      ...prev,
+      startedAt: now,
+      endsAt: now + a.durationMinutes * 60000,
+      completedAt: null,
+      counted: false,
+      startTiming,
+      lateMinutes,
+      lateMinutesExact,
+      consistencyUpdated: false
+    };
+    void cancelActivityRemindersForDay(a.id, key);
+    void scheduleTimerNotification(a, history[key][a.id]);
+    save(); render();
+  } else if (action === 'note') {
+    if (openNoteId === a.id) {
+      openNoteId = null;
+      noteDraft = '';
+      render();
+    } else {
+      openNoteId = a.id;
+      noteDraft = a.note || '';
+      render();
+      const ta = findNoteInput(a.id);
+      if (ta) {
+        ta.value = noteDraft;
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      }
+    }
+  } else if (action === 'tasks') {
+    openTasksModal(a.id);
+  } else if (action === 'note-save') {
+    a.note = noteDraft.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+    openNoteId = null;
+    noteDraft = '';
+    save(); render();
+    toast('Catatan disimpan.');
+  } else if (action === 'note-cancel') {
+    openNoteId = null;
+    noteDraft = '';
+    render();
+  } else if (action === 'edit') {
+    editingId = a.id;
+    $('activityName').value = a.name;
+    const currentTemporaryTime = getTemporaryTime(a.id, Date.now());
+    $('temporarySchedule').checked = !!currentTemporaryTime;
+    $('activityTime').value = currentTemporaryTime || a.time;
+    $('temporaryScheduleField').hidden = false;
+    $('duration').value = fmtDur(a.durationMinutes);
+    $('formTitle').textContent = 'Edit aktivitas';
+    $('submitButton').textContent = 'Simpan';
+    $('cancelEdit').hidden = false;
+    lockDuration();
+    $('formTitle').scrollIntoView();
+  } else {
+    deletingId = a.id;
+    confirmMode = 'delete';
+    $('confirmNo').textContent = 'Batal';
+    $('confirmYes').textContent = 'Hapus';
+    $('confirmYes').disabled = false;
+    $('confirmText').textContent = `Hapus "${a.name}"?`;
+    $('confirmBox').hidden = false;
+  }
+});
+
+$('taskForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const act = currentTasksActivity();
+  if (!act) return;
+  const text = cleanTaskText($('taskInput').value);
+  if (!text) return toast('Tulis nama tugas terlebih dahulu.', true);
+  if (!Array.isArray(act.tasks)) act.tasks = [];
+  act.tasks.push({ id: makeId(), text, done: false, createdAt: nextCreatedAt(act.tasks) });
+  act.tasks = sortTasks(act.tasks);
+  $('taskInput').value = '';
+  save();
+  renderTasksModal();
+  render();
+  $('taskInput').focus();
+});
+$('tasksList').addEventListener('input', event => {
+  const input = event.target.closest('input[data-task-edit-input]');
+  if (input && input.dataset.taskEditInput === editingTaskId) {
+    taskEditDraft = input.value;
+  }
+});
+$('tasksList').addEventListener('change', event => {
+  const cb = event.target.closest('input[data-task-action="check"]');
+  if (!cb) return;
+  const act = currentTasksActivity();
+  const t = act && Array.isArray(act.tasks) && act.tasks.find(x => x.id === cb.dataset.taskId);
+  if (!t || t.done) return;
+  if (cb.checked) {
+    t.done = true;
+    if (editingTaskId === t.id) {
+      editingTaskId = null;
+      taskEditDraft = '';
+    }
+    const s = getTaskDayState(act.id);
+    const prevTasks = Number(s.tasksChecked) || 0;
+    const bonus = prevTasks === 0 ? 5 : 1;
+    s.tasksChecked = prevTasks + 1;
+    addActivityPoints(act, bonus);
+
+    const consistencyGain = addTaskConsistencyProgress(act);
+    let msg = `Tugas selesai (+${bonus} poin).`;
+    if (consistencyGain > 0) {
+      msg = `Tugas selesai (+${bonus} poin). Progres keaktivan +${formatConsistency(consistencyGain)} (${describeConsistency(act.consistency)}: ${formatConsistency(act.consistency)}/6)!`;
+    } else {
+      msg = `Tugas selesai (+${bonus} poin). Keaktivan sudah maksimal 6/6.`;
+    }
+
+    save();
+    renderTasksModal();
+    render();
+    toast(msg);
+  }
+});
+$('tasksList').addEventListener('submit', event => {
+  const form = event.target.closest('form[data-task-edit-form]');
+  if (!form) return;
+  event.preventDefault();
+  const act = currentTasksActivity();
+  const t = act && Array.isArray(act.tasks) && act.tasks.find(x => x.id === form.dataset.taskEditForm);
+  if (!t || t.done) return;
+  const text = cleanTaskText(taskEditDraft);
+  if (!text) return toast('Teks tugas tidak boleh kosong.', true);
+  t.text = text;
+  editingTaskId = null;
+  taskEditDraft = '';
+  save();
+  renderTasksModal();
+  render();
+  toast('Tugas diperbarui.');
+});
+$('tasksList').addEventListener('click', event => {
+  const btn = event.target.closest('button[data-task-action]');
+  if (!btn) return;
+  const act = currentTasksActivity();
+  if (!act || !Array.isArray(act.tasks)) return;
+  const action = btn.dataset.taskAction;
+  const t = act.tasks.find(x => x.id === btn.dataset.taskId);
+  if (!t) return;
+  if (action === 'edit') {
+    if (t.done) return;
+    editingTaskId = t.id;
+    taskEditDraft = t.text;
+    renderTasksModal();
+  } else if (action === 'edit-cancel') {
+    editingTaskId = null;
+    taskEditDraft = '';
+    renderTasksModal();
+  } else if (action === 'delete') {
+    act.tasks = act.tasks.filter(x => x.id !== t.id);
+    if (editingTaskId === t.id) {
+      editingTaskId = null;
+      taskEditDraft = '';
+    }
+    save();
+    renderTasksModal();
+    render();
+    toast('Tugas dihapus.');
+  }
+});
+$('tasksClose').addEventListener('click', closeTasksModal);
+$('tasksCloseX').addEventListener('click', closeTasksModal);
+$('tasksBox').addEventListener('click', event => {
+  if (event.target === $('tasksBox')) closeTasksModal();
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if (!$('tasksBox').hidden) {
+    if (editingTaskId) {
+      editingTaskId = null;
+      taskEditDraft = '';
+      renderTasksModal();
+    } else {
+      closeTasksModal();
+    }
+  } else if (!$('confirmBox').hidden) {
+    $('confirmBox').hidden = true;
+  }
+});
+
+$('confirmNo').addEventListener('click', () => { $('confirmBox').hidden = true; $('confirmYes').disabled = false; });
+$('confirmYes').addEventListener('click', () => {
+  if (confirmMode === 'recovery') {
+    $('confirmBox').hidden = true;
+    $('confirmYes').disabled = false;
+    applyRecovery();
+    return;
+  }
+  activities = activities.filter(a => a.id !== deletingId);
+  void cancelActivityNotifications(deletingId);
+  delete localState.temporarySchedules[deletingId];
+  saveLocalState();
+  for (const states of Object.values(history)) if (states) delete states[deletingId];
+  if (Object.prototype.hasOwnProperty.call(localState.graceDates, deletingId)) {
+    delete localState.graceDates[deletingId];
+    saveLocalState();
+  }
+  if (editingId === deletingId) resetForm();
+  if (openNoteId === deletingId) { openNoteId = null; noteDraft = ''; }
+  if (tasksModalId === deletingId) closeTasksModal();
+  $('confirmBox').hidden = true;
+  save(); render(); toast('Aktivitas dihapus.');
+});
+render();
+updateRestoreQuota();
+void restoreRunningNotifications();
+setInterval(render, 250);
+let lastNotificationDay = dayKey(new Date());
+setInterval(() => {
+  const currentDay = dayKey(new Date());
+  if (currentDay !== lastNotificationDay) {
+    lastNotificationDay = currentDay;
+    void scheduleActivityNotifications({ askPermission: false });
+  }
+}, 60000);
+if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+  reducedMotionQuery.addEventListener('change', syncWhiteGlowLoop);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    render();
+    syncWhiteGlowLoop();
+    lastNotificationDay = dayKey(new Date());
+    void scheduleActivityNotifications({ askPermission: false });
+  } else if (whiteGlowRaf) {
+    cancelAnimationFrame(whiteGlowRaf);
+    whiteGlowRaf = 0;
+  }
+});
+})();
+</script>
 </body>
 </html>
