@@ -27,11 +27,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .io-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .io-bar button{min-height:42px;font-size:13px;border-radius:13px;box-shadow:0 4px 12px #20552d0a}
 .io-bar button:hover{background:#f5fbf6;border-color:#9bcdaa}
-.io-panel{margin-top:9px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 5px 16px #20552d0a;display:flex;flex-direction:column;gap:8px}
-.io-status{font-size:12px;font-weight:750;color:#2c5b3b}
-.csv-textarea{min-height:110px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;overflow-wrap:normal;overflow-x:auto}
-.io-btn-row{display:flex;gap:8px}
-.io-btn-row button{flex:1;min-height:40px;padding:9px 14px;font-size:13px;border-radius:11px}
 
 .activity-list{display:flex;flex-direction:column;gap:22px}.activity{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 5px 18px #20552d0a;display:flex;flex-direction:column;gap:8px;min-width:0}.activity:not(:last-child)::after{content:"";position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);width:2px;height:22px;background:repeating-linear-gradient(to bottom,#72b084 0 4px,transparent 4px 9px);pointer-events:none}.activity.running{background:linear-gradient(120deg,#d4efda,#e8f6eb);border-color:#9bcdaa}.activity.done{background:#edf7ee;border-color:#c9e3ce}
 .activity-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0}
@@ -104,11 +99,18 @@ input:disabled{opacity:.55}
 .tasks-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid #dceee0}
 
 @media(prefers-reduced-motion:reduce){.progress>div,.duration-line>div{animation:none!important}}
+header{position:relative}button.brand{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.nav-menu{position:absolute;top:100%;left:0;margin-top:6px;z-index:20;min-width:180px;display:flex;flex-direction:column;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.nav-menu[hidden]{display:none}.nav-menu button{background:none;border:0;text-align:left;padding:11px 12px;border-radius:9px;color:var(--text);font-weight:750}.nav-menu button.active{background:var(--panel)}
+.restore-wrap{position:relative;display:grid}.restore-wrap input{position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer;overflow:hidden}
+.todo-row{display:flex;gap:11px;align-items:flex-start}.todo-row .activity-main{overflow-wrap:anywhere}.todo-done .todo-name{text-decoration:line-through;color:var(--muted)}.todo-late{color:var(--red);font-weight:750}
+.todo-actions{display:flex;justify-content:flex-end;gap:8px}
 </style>
 </head>
 <body>
 <main class="shell">
-<header><div class="brand"><div class="brand-mark">◷</div><div class="brand-name">Ritme</div></div><div class="date-chip" id="todayLabel"></div></header>
+<header><button class="brand" id="brandButton" type="button" aria-label="Buka menu" aria-expanded="false"><span class="brand-mark">◷</span><span class="brand-name">Ritme</span></button><nav class="nav-menu" id="navMenu" hidden><button type="button" data-page="Home">Aktivitas</button><button type="button" data-page="Todo">Tugas</button></nav><div class="date-chip" id="todayLabel"></div></header>
+<div id="pageHome">
 <section class="hero"><div class="eyebrow">Satu langkah setiap waktu</div><h1>Jalani harimu,<br>selesaikan satu per satu.</h1><p>Mulai aktivitas, ikuti batas durasinya, dan biarkan timer menyelesaikannya otomatis.</p><div class="stats"><div class="stat"><strong id="statDone">0</strong><span>Selesai</span></div><div class="stat"><strong id="statTotal">0</strong><span>Aktivitas</span></div><div class="stat"><strong id="statPercent">0%</strong><span>Progres</span></div></div><div class="progress"><div id="progressFill"></div></div></section>
 <div class="section-head"><h2 id="formTitle">Tambah aktivitas</h2></div>
 <section class="panel"><form id="activityForm" class="form-grid" novalidate>
@@ -122,28 +124,25 @@ input:disabled{opacity:.55}
 <div class="io-wrap">
   <div class="io-bar">
     <button class="secondary" id="exportCsv" type="button">Backup</button>
-    <button class="secondary" id="importCsv" type="button">Restore</button>
-  </div>
-  <div class="io-panel" id="backupBox" hidden>
-    <div class="io-status" id="backupStatus">Membuat teks backup CSV…</div>
-    <textarea id="backupText" class="csv-textarea" readonly aria-label="Teks CSV backup" hidden></textarea>
-    <div class="io-btn-row">
-      <button class="primary" id="copyCsv" type="button" hidden>Copy</button>
-      <button class="secondary" id="closeBackup" type="button">Tutup</button>
-    </div>
-  </div>
-  <div class="io-panel" id="restoreBox" hidden>
-    <div class="io-status" id="restoreQuota">Kesempatan restore tersisa: 3/3</div>
-    <textarea id="restoreText" class="csv-textarea" placeholder="Tempel teks CSV mentah di sini..." aria-label="Teks CSV untuk restore"></textarea>
-    <div class="io-btn-row">
-      <button class="primary" id="restoreOk" type="button">OK</button>
-      <button class="secondary" id="restoreCancel" type="button">Batal</button>
-    </div>
+    <div class="restore-wrap"><button class="secondary" id="importCsv" type="button" tabindex="-1">Restore</button><input id="restoreFile" type="file" aria-label="Restore dari file CSV"></div>
   </div>
 </div>
 
 <div class="section-head"><h2>Hari ini</h2></div>
 <section class="activity-list" id="activityList"></section>
+</div>
+<div id="pageTodo" hidden>
+<section class="hero"><h1>Tugas &amp; deadline</h1><p id="todoSummary"></p></section>
+<div class="section-head"><h2 id="todoFormTitle">Tambah tugas</h2></div>
+<section class="panel"><form id="todoForm" class="form-grid" novalidate>
+<div class="field full"><label for="todoName">Nama tugas</label><input id="todoName" maxlength="120" autocomplete="off"></div>
+<div class="field"><label for="todoDate">Tanggal deadline</label><input id="todoDate" type="date"></div>
+<div class="field"><label for="todoTime">Jam deadline</label><input id="todoTime" type="time"></div>
+<div class="form-actions"><button class="primary" id="todoSubmit" type="submit">Tambah</button><button class="secondary" id="todoCancel" type="button" hidden>Batal</button></div>
+</form></section>
+<div class="section-head"><h2>Daftar tugas</h2></div>
+<section class="activity-list" id="todoList"></section>
+</div>
 </main>
 <div class="toast" id="toast" role="status"></div>
 <div class="overlay" id="confirmBox" hidden><div class="dialog"><p id="confirmText"></p><div class="dialog-actions"><button class="secondary" id="confirmNo">Batal</button><button class="primary" id="confirmYes">Hapus</button></div></div></div>
@@ -240,6 +239,11 @@ function addTaskConsistencyProgress(act) {
   if (requested <= 0) return 0;
   act.consistency = clampConsistency(before + requested);
   return round2(act.consistency - before);
+}
+// Selesai tepat waktu: makin dekat 6, tambahannya makin kecil.
+function completionConsistencyGain(score) {
+  const current = clampConsistency(score);
+  return current >= 6 ? 0 : Math.max(0.05, round2((6 - current) * 0.1));
 }
 const describeConsistency = val => {
   const v = clampConsistency(val);
@@ -425,6 +429,13 @@ function pruneGraceDates(now = Date.now()) {
       changed = true;
     }
   }
+  // Jadwal sementara hanya untuk satu tanggal: buang yang sudah lewat.
+  for (const [id, item] of Object.entries(localState.temporarySchedules)) {
+    if (!validIds.has(id) || !item || !(item.date >= todayStr)) {
+      delete localState.temporarySchedules[id];
+      changed = true;
+    }
+  }
   if (changed) saveLocalState();
 }
 
@@ -533,7 +544,7 @@ pruneGraceDates(Date.now());
 let editingId = null, deletingId = null, openNoteId = null, noteDraft = '';
 let confirmMode = 'delete', recoveryTargetId = null;
 let tasksModalId = null, editingTaskId = null, taskEditDraft = '';
-let listHTML = '', toastTimer, backupTimer, copyTimer;
+let listHTML = '', toastTimer;
 let whiteGlowRaf = 0;
 const glowTargets = new Map();
 
@@ -909,7 +920,7 @@ function parseDuration(raw) {
 }
 function parseBackupCSV(raw) {
   if (!String(raw ?? '').trim()) {
-    return { error: 'Teks CSV kosong. Restore dibatalkan.' };
+    return { error: 'File CSV kosong. Restore dibatalkan.' };
   }
   const parsed = parseCSV(raw);
   if (parsed.error) return { error: parsed.error };
@@ -1013,45 +1024,9 @@ function parseBackupCSV(raw) {
   }
 
   if (!items.length) {
-    return { error: 'Tidak ada aktivitas valid di teks CSV. Restore dibatalkan.' };
+    return { error: 'Tidak ada aktivitas valid di file CSV. Restore dibatalkan.' };
   }
   return { items };
-}
-
-async function copyText(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {}
-  }
-  const ta = $('backupText');
-  ta.focus();
-  ta.select();
-  ta.setSelectionRange(0, text.length);
-  let ok = false;
-  try { ok = document.execCommand('copy'); } catch {}
-  return ok;
-}
-
-function closeRestore() {
-  $('restoreText').value = '';
-  $('restoreBox').hidden = true;
-}
-function updateRestoreQuota() {
-  const used = Math.max(0, Math.min(RESTORE_LIMIT, Number(localState.restoreCount) || 0));
-  const remaining = RESTORE_LIMIT - used;
-  $('restoreQuota').textContent = `Kesempatan restore tersisa: ${remaining}/${RESTORE_LIMIT} (sudah digunakan ${used}x)`;
-}
-function closeBackup() {
-  clearTimeout(backupTimer);
-  clearTimeout(copyTimer);
-  $('exportCsv').disabled = false;
-  $('backupBox').hidden = true;
-  $('backupText').value = '';
-  $('backupText').hidden = true;
-  $('copyCsv').hidden = true;
-  $('copyCsv').textContent = 'Copy';
 }
 
 function currentTasksActivity() {
@@ -1357,7 +1332,7 @@ function openRecoveryConfirm(act) {
   recoveryTargetId = act.id;
   confirmMode = 'recovery';
   $('confirmText').textContent = recoverable > 0
-    ? `Pulihkan konsistensi ${act.name} dari ${formatConsistency(score)} ke ${formatConsistency(score + recoverable)}? Biaya ${formatNumber(cost)} poin pemulihan. Saldo saat ini ${formatNumber(wallet)}.`
+    ? `Pulihkan konsistensi ${act.name} dari ${formatConsistency(score)} ke ${formatConsistency(score + recoverable)}? Biaya ${formatNumber(cost)} poin pemulihan (10 poin per 0.5 skor). Saldo: ${formatNumber(wallet)}. Poin utama tidak berkurang.`
     : `Konsistensi ${act.name} masih ${formatConsistency(score)}/6, tetapi saldo poin pemulihan tidak cukup. Perlu ${formatNumber(round2(missing * RECOVERY_POINTS_PER_SCORE))} poin untuk pulih ke 3.`;
   $('confirmNo').textContent = 'Tidak';
   $('confirmYes').textContent = recoverable > 0 ? 'Ya, pulihkan' : 'OK';
@@ -1436,7 +1411,14 @@ function expire(now) {
                 s.consistencyUpdated = true;
                 s.consistencyDelta = round2(act.consistency - prev);
                 if (act.consistency < prev) {
-                  consNote = ` · Konsistensi ${formatConsistency(s.consistencyDelta)} (${describeConsistency(act.consistency)})`;
+                  consNote = ` · Konsistensi -${formatConsistency(-s.consistencyDelta)} (${describeConsistency(act.consistency)})`;
+                }
+              } else {
+                act.consistency = clampConsistency(prev + completionConsistencyGain(prev));
+                s.consistencyUpdated = true;
+                s.consistencyDelta = round2(act.consistency - prev);
+                if (s.consistencyDelta > 0) {
+                  consNote = ` · Keaktifan +${formatConsistency(s.consistencyDelta)} (${formatConsistency(act.consistency)}/6)`;
                 }
               }
             }
@@ -1606,10 +1588,8 @@ $('activityForm').addEventListener('submit', event => {
     } else {
       Object.assign(old, { name, time });
       delete localState.temporarySchedules[old.id];
+      if (!isPastDueToday(time, now)) delete localState.graceDates[old.id];
       saveLocalState();
-      if (!isPastDueToday(time, now) && Object.prototype.hasOwnProperty.call(localState.graceDates, old.id)) {
-        delete localState.graceDates[old.id];
-      }
     }
     if (!(s.startedAt && !s.completedAt)) old.durationMinutes = durationMinutes;
   } else {
@@ -1647,60 +1627,59 @@ $('temporarySchedule').addEventListener('change', () => {
   }
 });
 
-$('exportCsv').addEventListener('click', () => {
+async function exportCsvFile() {
+  const csv = '\uFEFF' + buildBackupCsv();
+  const name = `ritme-backup-${dayKey(new Date())}.csv`;
+  const cap = window.Capacitor;
+  if (cap?.isNativePlatform?.()) {
+    const { Filesystem, Share } = cap.Plugins || {};
+    if (!Filesystem || !Share) return toast('Plugin Filesystem/Share belum terpasang di APK.', true);
+    const { uri } = await Filesystem.writeFile({ path: name, data: csv, directory: 'CACHE', encoding: 'utf8' });
+    await Share.share({ title: name, files: [uri], dialogTitle: 'Simpan atau kirim backup CSV' });
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const link = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('File CSV diunduh.');
+}
+$('exportCsv').addEventListener('click', async () => {
   if (!activities.length) return toast('Belum ada aktivitas untuk dibackup.', true);
-  closeRestore();
-  clearTimeout(backupTimer);
-  clearTimeout(copyTimer);
-  $('backupBox').hidden = false;
-  $('backupStatus').textContent = 'Membuat teks backup CSV…';
-  $('backupText').hidden = true;
-  $('copyCsv').hidden = true;
-  $('copyCsv').textContent = 'Copy';
   $('exportCsv').disabled = true;
-
-  backupTimer = setTimeout(() => {
-    const csv = buildBackupCsv();
-    $('backupText').value = csv;
-    $('backupText').hidden = false;
-    $('copyCsv').hidden = false;
-    $('backupStatus').textContent = `${activities.length} aktivitas siap disalin.`;
+  try {
+    await exportCsvFile();
+  } catch (error) {
+    if (!/cancel/i.test(error?.message || '')) {
+      console.error('Gagal export CSV:', error);
+      toast('Gagal membuat file backup CSV.', true);
+    }
+  } finally {
     $('exportCsv').disabled = false;
-  }, 150);
-});
-$('copyCsv').addEventListener('click', async () => {
-  const csv = $('backupText').value;
-  if (!csv) return;
-  const copied = await copyText(csv);
-  if (copied) {
-    $('copyCsv').textContent = 'Tersalin!';
-    clearTimeout(copyTimer);
-    copyTimer = setTimeout(() => { $('copyCsv').textContent = 'Copy'; }, 1800);
-    toast('Teks CSV berhasil disalin.');
-  } else {
-    toast('Pilih teks CSV lalu salin manual (Ctrl+C).', true);
   }
 });
-$('closeBackup').addEventListener('click', closeBackup);
 
-$('importCsv').addEventListener('click', () => {
-  const used = Number(localState.restoreCount) || 0;
-  if (used >= RESTORE_LIMIT) return toast('Jatah restore sudah habis (3/3). Jatah hanya reset setelah aplikasi di-uninstall lalu dipasang kembali.', true);
-  closeBackup();
-  updateRestoreQuota();
-  $('restoreBox').hidden = false;
-  $('restoreText').focus();
+const restoreExhausted = () => (Number(localState.restoreCount) || 0) >= RESTORE_LIMIT;
+$('restoreFile').addEventListener('click', event => {
+  if (!restoreExhausted()) return;
+  event.preventDefault();
+  toast('Jatah restore sudah habis (3/3). Jatah hanya reset setelah aplikasi di-uninstall lalu dipasang kembali.', true);
 });
-$('restoreCancel').addEventListener('click', closeRestore);
-$('restoreOk').addEventListener('click', () => {
-  const raw = $('restoreText').value;
-  const result = parseBackupCSV(raw);
-  if ((Number(localState.restoreCount) || 0) >= RESTORE_LIMIT) {
-    closeRestore();
-    return toast('Jatah restore sudah habis (3/3).', true);
+$('restoreFile').addEventListener('change', async () => {
+  const file = $('restoreFile').files[0];
+  if (!file || restoreExhausted()) return;
+  let raw;
+  try {
+    raw = (await file.text()).replace(/^\uFEFF/, '');
+  } catch {
+    return toast('File tidak bisa dibaca. Restore dibatalkan.', true);
+  } finally {
+    $('restoreFile').value = '';
   }
+  const result = parseBackupCSV(raw);
   if (result.error) {
-    closeRestore();
     toast(result.error, true);
     return;
   }
@@ -1722,12 +1701,10 @@ $('restoreOk').addEventListener('click', () => {
   noteDraft = '';
   closeTasksModal();
   if (editingId) resetForm();
-  closeRestore();
   saveLocalState();
   save();
   render();
   void scheduleActivityNotifications({ askPermission: false });
-  updateRestoreQuota();
   toast(`Restore selesai. ${activities.length} aktivitas dipulihkan. Jatah tersisa ${RESTORE_LIMIT - localState.restoreCount}/${RESTORE_LIMIT}.`);
 });
 
@@ -1939,6 +1916,10 @@ document.addEventListener('keydown', event => {
 
 $('confirmNo').addEventListener('click', () => { $('confirmBox').hidden = true; $('confirmYes').disabled = false; });
 $('confirmYes').addEventListener('click', () => {
+  if (confirmMode === 'todo') {
+    $('confirmBox').hidden = true;
+    return deleteTodo();
+  }
   if (confirmMode === 'recovery') {
     $('confirmBox').hidden = true;
     $('confirmYes').disabled = false;
@@ -1961,7 +1942,6 @@ $('confirmYes').addEventListener('click', () => {
   save(); render(); toast('Aktivitas dihapus.');
 });
 render();
-updateRestoreQuota();
 void restoreRunningNotifications();
 setInterval(render, 250);
 let lastNotificationDay = dayKey(new Date());
@@ -1986,6 +1966,125 @@ document.addEventListener('visibilitychange', () => {
     whiteGlowRaf = 0;
   }
 });
+
+// ===== Halaman Tugas =====
+const KEY_TODO = 'ritme.todos.v1';
+let todos = read(KEY_TODO, []);
+if (!Array.isArray(todos)) todos = [];
+let todoEditId = null, todoDeleteId = null, todoQueue = Promise.resolve();
+const todoDue = t => new Date(t.due).getTime();
+function saveTodos() {
+  try { localStorage.setItem(KEY_TODO, JSON.stringify(todos)); }
+  catch { toast('Gagal menyimpan tugas.', true); }
+}
+// immediate: tugas baru/diubah yang deadline-nya kurang dari 30 menit langsung diingatkan.
+function syncTodoNotification(id, { ask = false, immediate = false } = {}) {
+  todoQueue = todoQueue.then(async () => {
+    const plugin = getLocalNotifications();
+    if (!plugin) return;
+    const nid = hashNotificationId(`ritme-todo|${id}`);
+    const t = todos.find(x => x.id === id);
+    const now = Date.now();
+    let at = t ? todoDue(t) - 30 * 60000 : 0;
+    if (t && at <= now && !immediate) return;
+    await plugin.cancel({ notifications: [{ id: nid }] });
+    if (!t || t.done || todoDue(t) <= now || !(await requestNotificationPermission(plugin, ask))) return;
+    at = Math.max(at, Date.now() + 3000);
+    await plugin.schedule({ notifications: [{ id: nid, title: '⏰ Ritme — Deadline Dekat',
+      body: `Tugas ${t.name} jatuh tempo pukul ${t.due.slice(11)}.`,
+      schedule: { at: new Date(at), allowWhileIdle: true }, extra: { todoId: id, kind: 'todo' } }] });
+  }).catch(error => console.warn('Gagal mengatur notifikasi tugas:', error));
+}
+function renderTodos() {
+  const now = Date.now();
+  const open = todos.filter(t => !t.done).length;
+  $('todoSummary').textContent = `${open} belum selesai, ${todos.length - open} selesai.`;
+  $('todoList').innerHTML = [...todos].sort((a, b) => a.done - b.done || todoDue(a) - todoDue(b)).map(t => {
+    const left = todoDue(t) - now;
+    const label = t.done ? 'Selesai' : left < 0 ? 'Lewat deadline' : left <= 30 * 60000 ? 'Mendekati deadline' : '';
+    const when = new Date(t.due).toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return `<article class="activity${t.done ? ' todo-done' : ''}" data-id="${esc(t.id)}">
+      <label class="todo-row"><input type="checkbox" class="task-check" ${t.done ? 'checked' : ''}><span class="activity-main"><strong class="todo-name">${esc(t.name)}</strong><br><span class="muted">${esc(when)}</span> <span class="muted${!t.done && label ? ' todo-late' : ''}">${label}</span></span></label>
+      <div class="todo-actions"><button type="button" class="secondary small" data-todo="edit">Edit</button><button type="button" class="secondary small" data-todo="delete">Hapus</button></div></article>`;
+  }).join('') || '<p class="muted">Belum ada tugas.</p>';
+}
+function resetTodoForm() {
+  todoEditId = null;
+  $('todoForm').reset();
+  $('todoFormTitle').textContent = 'Tambah tugas';
+  $('todoSubmit').textContent = 'Tambah';
+  $('todoCancel').hidden = true;
+}
+function deleteTodo() {
+  const id = todoDeleteId;
+  todos = todos.filter(t => t.id !== id);
+  if (todoEditId === id) resetTodoForm();
+  saveTodos(); renderTodos(); syncTodoNotification(id, { immediate: true });
+  toast('Tugas dihapus.');
+}
+$('todoForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = cleanTaskText($('todoName').value), date = $('todoDate').value, time = $('todoTime').value;
+  if (!name || !date || !time) return toast('Isi nama, tanggal, dan jam deadline.', true);
+  const due = `${date}T${time}`;
+  let t = todos.find(x => x.id === todoEditId);
+  const changed = !t || t.due !== due;
+  if (changed && new Date(due).getTime() <= Date.now()) return toast('Deadline sudah lewat.', true);
+  const renamed = t && t.name !== name;
+  if (t) Object.assign(t, { name, due });
+  else todos.push(t = { id: makeId(), name, due, done: false });
+  saveTodos(); resetTodoForm(); renderTodos();
+  if (changed || renamed) syncTodoNotification(t.id, { ask: true, immediate: changed });
+  toast('Tugas disimpan.');
+});
+$('todoCancel').addEventListener('click', resetTodoForm);
+$('todoList').addEventListener('change', event => {
+  const t = todos.find(x => x.id === event.target.closest('article')?.dataset.id);
+  if (!t) return;
+  t.done = event.target.checked;
+  saveTodos(); renderTodos(); syncTodoNotification(t.id, { ask: true, immediate: true });
+});
+$('todoList').addEventListener('click', event => {
+  const button = event.target.closest('button[data-todo]');
+  const t = button && todos.find(x => x.id === button.closest('article').dataset.id);
+  if (!t) return;
+  if (button.dataset.todo === 'edit') {
+    todoEditId = t.id;
+    $('todoName').value = t.name;
+    [$('todoDate').value, $('todoTime').value] = t.due.split('T');
+    $('todoFormTitle').textContent = 'Edit tugas';
+    $('todoSubmit').textContent = 'Simpan';
+    $('todoCancel').hidden = false;
+    $('todoForm').scrollIntoView({ block: 'center' });
+  } else {
+    todoDeleteId = t.id;
+    confirmMode = 'todo';
+    $('confirmText').textContent = `Hapus tugas "${t.name}"?`;
+    $('confirmNo').textContent = 'Batal';
+    $('confirmYes').textContent = 'Hapus';
+    $('confirmYes').disabled = false;
+    $('confirmBox').hidden = false;
+  }
+});
+function showPage(page) {
+  $('pageHome').hidden = page !== 'Home';
+  $('pageTodo').hidden = page !== 'Todo';
+  for (const b of $('navMenu').children) b.classList.toggle('active', b.dataset.page === page);
+  if (page === 'Todo') renderTodos();
+  window.scrollTo(0, 0);
+}
+function toggleMenu(open) {
+  $('navMenu').hidden = !open;
+  $('brandButton').setAttribute('aria-expanded', String(open));
+}
+document.addEventListener('click', event => {
+  const item = event.target.closest('#navMenu button');
+  if (item) showPage(item.dataset.page);
+  toggleMenu(!!event.target.closest('#brandButton') && $('navMenu').hidden);
+});
+showPage('Home');
+for (const t of todos) syncTodoNotification(t.id);
+setInterval(() => { if (!$('pageTodo').hidden) renderTodos(); }, 30000);
 })();
 </script>
 </body>
