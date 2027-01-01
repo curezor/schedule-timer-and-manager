@@ -6,12 +6,24 @@
 <meta name="theme-color" content="#eaf6ec">
 <meta name="description" content="Ritme — pengelola rutinitas harian dengan timer dan hitung mundur durasi aktivitas.">
 <title>Ritme — Rutinitas Harian</title>
+<script>
+try{if(localStorage.getItem('ritme.theme.v1')==='dark'){document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0b0a08');}}catch(e){}
+</script>
 <style>
 :root{color-scheme:light;--bg:#f3faf4;--surface:#fff;--panel:#e2f3e5;--panel2:#cfead5;--line:#c5e2cc;--text:#173b24;--muted:#587562;--green:#238747;--green2:#176d36;--green-dark:#14532d;--red:#b42318;--amber:#946200;--shadow:0 10px 28px rgba(23,80,42,.09)}
-*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:linear-gradient(160deg,#f7fcf7 0%,#edf8ef 100%);color:var(--text);font:16.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:max(16px,env(safe-area-inset-top)) 14px max(26px,env(safe-area-inset-bottom))}.shell{max-width:760px;margin:auto}button,input,textarea{font:inherit}button{border:0;cursor:pointer;font-weight:750;transition:transform .12s,background .12s,opacity .12s}button:active{transform:scale(.98)}button:disabled{opacity:.5;cursor:not-allowed}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 2px 18px}.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:43px;height:43px;border-radius:15px;background:var(--green);color:white;display:grid;place-items:center;font-size:26.5px;box-shadow:0 6px 18px #23874730}.brand-name{font-size:21.5px;font-weight:850;letter-spacing:.2px}.brand-sub{font-size:13.5px;color:var(--muted);margin-top:-3px}.date-chip{font-size:12.5px;font-weight:700;color:#376346;background:white;border:1px solid var(--line);border-radius:99px;padding:8px 11px;text-align:right}
-.hero{border:1px solid #bfdfc7;border-radius:24px;background:linear-gradient(135deg,#dff3e3,#c9e9d1);padding:21px;box-shadow:var(--shadow);overflow:hidden}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:19px}.stat{background:#ffffffb8;border:1px solid #c1dfc8;border-radius:15px;padding:11px}.stat strong{display:block;font-size:23.5px;line-height:1.2}.stat span{font-size:12.5px;color:var(--muted)}.progress{height:8px;background:#9bcaa6;border-radius:20px;overflow:hidden;margin-top:15px}.progress>div{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .25s}
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:25px 2px 11px}h2{font-size:18.5px;margin:0;letter-spacing:-.2px}.muted{font-size:13.5px;color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:15px;box-shadow:var(--shadow)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{min-width:0;display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12.5px;font-weight:750;color:#42664d}input,textarea{width:100%;min-width:0;border-radius:12px;border:1px solid #badcc3;background:white;color:var(--text);padding:10px 12px;outline:none}input{min-height:46px}textarea{resize:vertical;line-height:1.45}input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #2387471c}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:linear-gradient(160deg,#f7fcf7 0%,#edf8ef 100%);color:var(--text);font:16.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:max(16px,env(safe-area-inset-top)) 14px max(26px,env(safe-area-inset-bottom));transition:background .25s ease,color .25s ease}.shell{max-width:760px;margin:auto}button,input,textarea{font:inherit}button{border:0;cursor:pointer;font-weight:750;transition:transform .12s,background .12s,opacity .12s,border-color .2s,color .2s}button:active{transform:scale(.98)}button:disabled{opacity:.5;cursor:not-allowed}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 2px 18px}.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:43px;height:43px;border-radius:15px;background:var(--green);color:white;display:grid;place-items:center;font-size:26.5px;box-shadow:0 6px 18px #23874730}.brand-name{font-size:21.5px;font-weight:850;letter-spacing:.2px}.brand-sub{font-size:13.5px;color:var(--muted);margin-top:-3px}.header-right{display:flex;align-items:center;gap:8px;flex-shrink:0}.date-chip{font-size:12.5px;font-weight:700;color:#376346;background:white;border:1px solid var(--line);border-radius:99px;padding:8px 11px;text-align:right;white-space:nowrap;transition:background .25s ease,border-color .25s ease,color .25s ease}
+.theme-switch{position:relative;display:inline-flex;align-items:center;justify-content:center;width:54px;height:32px;padding:0;border-radius:99px;background:#d9eddd;border:1px solid #b4d8bd;box-shadow:inset 0 1px 3px rgba(23,80,42,.12);flex-shrink:0;transition:background .25s ease,border-color .25s ease,box-shadow .25s ease,transform .12s ease}
+.theme-switch:hover{border-color:#8ec29b}
+.theme-switch:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(35,135,71,.24)}
+.theme-track{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;height:100%;padding:0 8px}
+.theme-icon{position:relative;z-index:2;width:14px;height:14px;display:grid;place-items:center;pointer-events:none;transition:color .25s ease,opacity .25s ease,transform .25s ease}
+.theme-icon svg{width:14px;height:14px;display:block}
+.theme-icon.sun{color:#b46b00;opacity:1;transform:scale(1)}
+.theme-icon.moon{color:#587562;opacity:.62;transform:scale(.9)}
+.theme-thumb{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:99px;background:#fff;box-shadow:0 2px 6px rgba(23,80,42,.22);z-index:1;transition:transform .28s cubic-bezier(.34,1.35,.64,1),background .25s ease,box-shadow .25s ease}
+.hero{border:1px solid #bfdfc7;border-radius:24px;background:linear-gradient(135deg,#dff3e3,#c9e9d1);padding:21px;box-shadow:var(--shadow);overflow:hidden;transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:19px}.stat{background:#ffffffb8;border:1px solid #c1dfc8;border-radius:15px;padding:11px;transition:background .25s ease,border-color .25s ease}.stat strong{display:block;font-size:23.5px;line-height:1.2}.stat span{font-size:12.5px;color:var(--muted)}.progress{height:8px;background:#9bcaa6;border-radius:20px;overflow:hidden;margin-top:15px}.progress>div{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .25s}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:25px 2px 11px}h2{font-size:18.5px;margin:0;letter-spacing:-.2px}.muted{font-size:13.5px;color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:15px;box-shadow:var(--shadow);transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{min-width:0;display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12.5px;font-weight:750;color:#42664d}input,textarea{width:100%;min-width:0;border-radius:12px;border:1px solid #badcc3;background:white;color:var(--text);padding:10px 12px;outline:none}input{min-height:46px}textarea{resize:vertical;line-height:1.45}input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #2387471c}
 
 .time-box{position:relative;display:flex;align-items:center}
 .time-box input{padding-left:12px;padding-right:38px}
@@ -28,7 +40,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .io-bar button{min-height:42px;font-size:14.5px;border-radius:13px;box-shadow:0 4px 12px #20552d0a}
 .io-bar button:hover{background:#f5fbf6;border-color:#9bcdaa}
 
-.activity-list{display:flex;flex-direction:column;gap:22px}.activity{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 5px 18px #20552d0a;display:flex;flex-direction:column;gap:8px;min-width:0}.activity:not(:last-child)::after{content:"";position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);width:2px;height:22px;background:repeating-linear-gradient(to bottom,#72b084 0 4px,transparent 4px 9px);pointer-events:none}.activity.running{background:linear-gradient(120deg,#d4efda,#e8f6eb);border-color:#9bcdaa}.activity.done{background:#edf7ee;border-color:#c9e3ce}
+.activity-list{display:flex;flex-direction:column;gap:22px}.activity{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 5px 18px #20552d0a;display:flex;flex-direction:column;gap:8px;min-width:0;transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}.activity:not(:last-child)::after{content:"";position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);width:2px;height:22px;background:repeating-linear-gradient(to bottom,#72b084 0 4px,transparent 4px 9px);pointer-events:none}.activity.running{background:linear-gradient(120deg,#d4efda,#e8f6eb);border-color:#9bcdaa}.activity.done{background:#edf7ee;border-color:#c9e3ce}
 .activity-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0}
 .activity-top{display:flex;gap:7px;align-items:center;flex-wrap:wrap;min-width:0}
 .point-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;border-radius:99px;background:#ffffffde;border:1px solid var(--line);color:var(--text);font-size:13.5px;font-weight:850;font-variant-numeric:tabular-nums;flex-shrink:0;line-height:1;position:relative;overflow:visible;transition:transform .12s,background-color .5s ease,border-color .5s ease}
@@ -50,7 +62,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .task-badge{font-size:11.5px;font-weight:800;background:#d6edd9;color:#176d36;padding:2px 6px;border-radius:99px;font-variant-numeric:tabular-nums}
 
 .empty{padding:31px 17px;border:1px dashed #a9d2b3;border-radius:18px;text-align:center;color:var(--muted);background:#f9fdfa}.empty b{display:block;color:#245333;margin-bottom:4px}.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#174e2b;color:white;padding:11px 15px;border-radius:12px;box-shadow:var(--shadow);font-size:13.5px;font-weight:750;z-index:30;max-width:calc(100vw - 30px);text-align:center;transition:.2s}.toast.error{background:var(--red)}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:520px){.hero{padding:18px;border-radius:21px}.stats{gap:6px}.stat{padding:9px}.stat strong{font-size:20.5px}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field.full{grid-column:1/-1}.time-box input{padding-left:10px;padding-right:34px}.time-box .time-icon{right:10px}.activity-row{flex-direction:column;gap:10px}.actions{align-self:stretch;justify-content:flex-end}.actions .start{flex:1}.section-head{align-items:flex-start}.date-chip{font-size:11.5px;padding:7px 9px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:520px){header{gap:8px}.brand{gap:9px;min-width:0}.brand-mark{width:38px;height:38px;border-radius:13px;font-size:23px;flex-shrink:0}.brand-name{font-size:19.5px}.header-right{gap:6px}.theme-switch{width:50px;height:30px}.theme-track{padding:0 7px}.theme-thumb{width:24px;height:24px}.hero{padding:18px;border-radius:21px}.stats{gap:6px}.stat{padding:9px}.stat strong{font-size:20.5px}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field.full{grid-column:1/-1}.time-box input{padding-left:10px;padding-right:34px}.time-box .time-icon{right:10px}.activity-row{flex-direction:column;gap:10px}.actions{align-self:stretch;justify-content:flex-end}.actions .start{flex:1}.section-head{align-items:flex-start}.date-chip{font-size:11px;padding:6px 8px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .eyebrow{font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;font-weight:850;color:var(--green2)}h1{font-size:clamp(27px,6.4vw,36px);line-height:1.12;letter-spacing:-.8px;margin:7px 0}.hero p{font-size:14.5px;color:#456b50;margin:0;max-width:510px}
 .progress,.duration-line{direction:ltr;text-align:left}.progress{height:12px}.duration-line{height:12px;max-width:none;margin-top:8px}
 .progress>div,.duration-line>div{height:100%;margin:0;border-radius:20px;background:repeating-linear-gradient(45deg,#238747 0 8px,#55ad72 8px 16px);background-size:22.627px 100%;transition:width .25s linear}
@@ -104,12 +116,305 @@ header{position:relative}button.brand{background:none;border:0;padding:0;color:i
 .nav-menu[hidden]{display:none}.nav-menu button{background:none;border:0;text-align:left;padding:11px 12px;border-radius:9px;color:var(--text);font-weight:750}.nav-menu button.active{background:var(--panel)}
 .restore-wrap{position:relative;display:grid}.restore-wrap input{position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer;overflow:hidden}
 .todo-row{display:flex;gap:11px;align-items:flex-start}.todo-row .activity-main{overflow-wrap:anywhere}.todo-done .todo-name{text-decoration:line-through;color:var(--muted)}.todo-late{color:var(--red);font-weight:750}
+.todo-countdown{text-align:left}
 .todo-actions{display:flex;justify-content:flex-end;gap:8px}
+
+/* ===== Mode Gelap: Tema Hitam-Emas ===== */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#080705;
+  --surface:#14110c;
+  --panel:#110f0b;
+  --panel2:#1b170f;
+  --line:rgba(212,175,55,.26);
+  --text:#f6eed7;
+  --muted:#b2a380;
+  --green:#d4af37;
+  --green2:#ecc968;
+  --green-dark:#161004;
+  --red:#ff7a70;
+  --amber:#f0be59;
+  --shadow:0 12px 32px rgba(0,0,0,.58),0 0 0 1px rgba(212,175,55,.06);
+}
+:root[data-theme="dark"] body{
+  background:radial-gradient(circle at top right,rgba(212,175,55,.10),transparent 46%),linear-gradient(160deg,#0d0b08 0%,#060504 100%);
+}
+:root[data-theme="dark"] ::selection{background:rgba(212,175,55,.35);color:#fff8e1}
+:root[data-theme="dark"] .theme-switch{
+  background:linear-gradient(135deg,#1d170c,#0e0c08);
+  border-color:rgba(212,175,55,.55);
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.65),0 0 14px rgba(212,175,55,.16);
+}
+:root[data-theme="dark"] .theme-switch:hover{
+  border-color:#f0cd68;
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.65),0 0 18px rgba(212,175,55,.28);
+}
+:root[data-theme="dark"] .theme-switch:focus-visible{box-shadow:0 0 0 3px rgba(212,175,55,.3)}
+:root[data-theme="dark"] .theme-thumb{
+  transform:translateX(22px);
+  background:linear-gradient(135deg,#f6d97e 0%,#d4af37 55%,#a67a19 100%);
+  box-shadow:0 2px 10px rgba(212,175,55,.45),inset 0 1px 0 rgba(255,250,224,.6);
+}
+:root[data-theme="dark"] .theme-icon.sun{color:#b89a52;opacity:.55;transform:scale(.88)}
+:root[data-theme="dark"] .theme-icon.moon{color:#1b1304;opacity:1;transform:scale(1)}
+:root[data-theme="dark"] .brand-mark{
+  background:linear-gradient(135deg,#f5d77f 0%,#d4af37 52%,#9c7218 100%);
+  color:#161105;
+  box-shadow:0 6px 20px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,250,224,.55);
+}
+:root[data-theme="dark"] .brand-name{color:#f7e2a0}
+:root[data-theme="dark"] .date-chip{
+  color:#edd07a;
+  background:#14110b;
+  border-color:rgba(212,175,55,.32);
+}
+:root[data-theme="dark"] .hero{
+  border-color:rgba(212,175,55,.36);
+  background:linear-gradient(135deg,#1d170b 0%,#120f09 55%,#0b0906 100%);
+  box-shadow:0 14px 36px rgba(0,0,0,.62),inset 0 1px 0 rgba(245,215,127,.16);
+}
+:root[data-theme="dark"] .eyebrow{color:#ecc968}
+:root[data-theme="dark"] .hero h1{color:#fbf3dd}
+:root[data-theme="dark"] .hero p{color:#c2b28e}
+:root[data-theme="dark"] .stat{
+  background:rgba(255,218,117,.055);
+  border-color:rgba(212,175,55,.24);
+}
+:root[data-theme="dark"] .stat strong{color:#f6d983}
+:root[data-theme="dark"] .progress,:root[data-theme="dark"] .duration-line{
+  background:#272013;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.55);
+}
+:root[data-theme="dark"] .progress>div,:root[data-theme="dark"] .duration-line>div{
+  background:repeating-linear-gradient(45deg,#c99a28 0 8px,#f2d374 8px 16px);
+  background-size:22.627px 100%;
+}
+:root[data-theme="dark"] .section-head h2{color:#f5df9c}
+:root[data-theme="dark"] .panel{
+  background:linear-gradient(180deg,#15120c 0%,#0f0d09 100%);
+  border-color:rgba(212,175,55,.25);
+}
+:root[data-theme="dark"] label{color:#d8c083}
+:root[data-theme="dark"] input,:root[data-theme="dark"] textarea{
+  background:#0b0906;
+  border-color:rgba(212,175,55,.28);
+  color:#f6eed7;
+}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:#7d7054}
+:root[data-theme="dark"] input:focus,:root[data-theme="dark"] textarea:focus{
+  border-color:#e6c25b;
+  box-shadow:0 0 0 3px rgba(212,175,55,.18);
+}
+:root[data-theme="dark"] .time-box .time-icon{color:#e3bc52}
+:root[data-theme="dark"] .temporary-option{color:#92caff}
+:root[data-theme="dark"] .temporary-option input{accent-color:#4da3f5}
+:root[data-theme="dark"] .primary,:root[data-theme="dark"] .start{
+  background:linear-gradient(135deg,#e8c65f 0%,#c99a2a 100%);
+  color:#161004;
+  box-shadow:0 4px 14px rgba(212,175,55,.22);
+}
+:root[data-theme="dark"] .primary:hover,:root[data-theme="dark"] .start:hover{
+  background:linear-gradient(135deg,#f6dc88 0%,#d7ab38 100%);
+}
+:root[data-theme="dark"] .secondary{
+  background:#18140d;
+  color:#eed283;
+  border-color:rgba(212,175,55,.32);
+}
+:root[data-theme="dark"] .secondary:hover{
+  background:#221c11;
+  border-color:rgba(232,197,94,.58);
+}
+:root[data-theme="dark"] .io-bar button{box-shadow:0 4px 14px rgba(0,0,0,.4)}
+:root[data-theme="dark"] .io-bar button:hover{
+  background:#211b11;
+  border-color:rgba(232,197,94,.55);
+}
+:root[data-theme="dark"] .activity{
+  background:linear-gradient(180deg,#15120c 0%,#0f0d09 100%);
+  border-color:rgba(212,175,55,.25);
+  box-shadow:0 6px 20px rgba(0,0,0,.46);
+}
+:root[data-theme="dark"] .activity:not(:last-child)::after{
+  background:repeating-linear-gradient(to bottom,rgba(212,175,55,.58) 0 4px,transparent 4px 9px);
+}
+:root[data-theme="dark"] .activity.running{
+  background:linear-gradient(125deg,#241c0d 0%,#14100a 100%);
+  border-color:rgba(238,199,88,.68);
+  box-shadow:0 8px 26px rgba(212,175,55,.16),0 0 0 1px rgba(238,199,88,.14);
+}
+:root[data-theme="dark"] .activity.done{
+  background:#0d0b08;
+  border-color:rgba(212,175,55,.18);
+  opacity:.94;
+}
+:root[data-theme="dark"] .point-chip{
+  background:rgba(24,20,12,.94);
+  border-color:rgba(212,175,55,.34);
+  color:#f5dc8c;
+}
+:root[data-theme="dark"] .point-chip:hover{border-color:rgba(238,199,88,.62)}
+:root[data-theme="dark"] .time{color:#e8c663}
+:root[data-theme="dark"] .badge{
+  background:#1c1810;
+  color:#c7b68f;
+  border:1px solid rgba(212,175,55,.16);
+}
+:root[data-theme="dark"] .badge.late{
+  background:rgba(180,35,24,.28);
+  color:#ff9b94;
+  border-color:rgba(255,122,112,.38);
+}
+:root[data-theme="dark"] .badge.running{
+  background:rgba(212,175,55,.22);
+  color:#f6d87d;
+  border-color:rgba(232,197,94,.42);
+}
+:root[data-theme="dark"] .badge.done{
+  background:rgba(212,175,55,.14);
+  color:#d9b85b;
+  border-color:rgba(212,175,55,.28);
+}
+:root[data-theme="dark"] .badge.days{
+  background:#1a150b;
+  color:#e8c96c;
+  border-color:rgba(212,175,55,.32);
+}
+:root[data-theme="dark"] .remaining{color:#f5d576}
+:root[data-theme="dark"] .todo-late,:root[data-theme="dark"] .remaining.todo-late{color:var(--red)}
+:root[data-theme="dark"] .note-btn,:root[data-theme="dark"] .edit{
+  background:#18140d;
+  color:#ecd080;
+  border:1px solid rgba(212,175,55,.24);
+}
+:root[data-theme="dark"] .note-btn:hover,:root[data-theme="dark"] .edit:hover{
+  background:#221c11;
+  border-color:rgba(232,197,94,.52);
+}
+:root[data-theme="dark"] .note-btn.has-note{
+  background:rgba(212,175,55,.18);
+  border-color:rgba(232,197,94,.48);
+  color:#f6dc8b;
+}
+:root[data-theme="dark"] .note-btn[aria-expanded="true"]{
+  background:rgba(212,175,55,.28);
+  border-color:#e6c25b;
+}
+:root[data-theme="dark"] .delete{
+  background:#18140d;
+  color:#b6a47e;
+  border:1px solid rgba(212,175,55,.2);
+}
+:root[data-theme="dark"] .delete:hover{
+  background:rgba(180,35,24,.32);
+  color:#ff9c95;
+  border-color:rgba(255,122,112,.45);
+}
+:root[data-theme="dark"] .note-editor{border-top-color:rgba(212,175,55,.32)}
+:root[data-theme="dark"] .note-textarea{background:#0b0906}
+:root[data-theme="dark"] .tasks-btn.has-tasks{
+  background:#1f1a0f;
+  border-color:rgba(212,175,55,.45);
+}
+:root[data-theme="dark"] .task-badge{
+  background:rgba(212,175,55,.2);
+  color:#f4d475;
+}
+:root[data-theme="dark"] .empty{
+  border-color:rgba(212,175,55,.28);
+  background:#0f0d09;
+}
+:root[data-theme="dark"] .empty b{color:#efd07a}
+:root[data-theme="dark"] .toast{
+  background:#1b160c;
+  color:#f7e3a5;
+  border:1px solid rgba(212,175,55,.52);
+  box-shadow:0 12px 30px rgba(0,0,0,.65);
+}
+:root[data-theme="dark"] .toast.error{
+  background:#3a1210;
+  color:#ffd7d4;
+  border-color:rgba(255,122,112,.55);
+}
+:root[data-theme="dark"] .overlay{
+  background:rgba(3,2,1,.78);
+  backdrop-filter:blur(4px);
+}
+:root[data-theme="dark"] .dialog{
+  background:#14110b;
+  color:var(--text);
+  border:1px solid rgba(212,175,55,.34);
+  box-shadow:0 20px 50px rgba(0,0,0,.78);
+}
+:root[data-theme="dark"] .tasks-head h3{color:#f6df9c}
+:root[data-theme="dark"] .tasks-head .delete{background:#1e1910}
+:root[data-theme="dark"] .task-num{color:#d8b65b}
+:root[data-theme="dark"] .task-entry:not(:last-child) .task-num-col::after{
+  background-image:linear-gradient(to bottom,transparent 0%,transparent 25%,rgba(212,175,55,.42) 25%,rgba(212,175,55,.42) 75%,transparent 75%,transparent 100%);
+}
+:root[data-theme="dark"] .task-item{
+  background:#0c0a07;
+  border-color:rgba(212,175,55,.22);
+}
+:root[data-theme="dark"] .task-item.done{
+  background:#14110b;
+  border-color:rgba(212,175,55,.16);
+}
+:root[data-theme="dark"] .task-check{accent-color:#d4af37}
+:root[data-theme="dark"] .task-check:focus{box-shadow:0 0 0 3px rgba(212,175,55,.22)}
+:root[data-theme="dark"] .task-text.is-done{color:#8e8268}
+:root[data-theme="dark"] .task-edit{
+  background:#18140d;
+  color:#edd07a;
+  border-color:rgba(212,175,55,.28);
+}
+:root[data-theme="dark"] .task-edit:hover{background:#241d11}
+:root[data-theme="dark"] .task-del{
+  background:#18140d;
+  color:#b6a47e;
+  border-color:rgba(212,175,55,.24);
+}
+:root[data-theme="dark"] .task-del:hover{
+  background:rgba(180,35,24,.32);
+  color:#ff9c95;
+  border-color:rgba(255,122,112,.45);
+}
+:root[data-theme="dark"] .tasks-empty{
+  border-color:rgba(212,175,55,.26);
+  background:#0c0a07;
+}
+:root[data-theme="dark"] .tasks-foot{border-top-color:rgba(212,175,55,.22)}
+:root[data-theme="dark"] .nav-menu{
+  background:#14110b;
+  border-color:rgba(212,175,55,.34);
+  box-shadow:0 14px 34px rgba(0,0,0,.72);
+}
+:root[data-theme="dark"] .nav-menu button:hover{background:rgba(212,175,55,.09)}
+:root[data-theme="dark"] .nav-menu button.active{
+  background:rgba(212,175,55,.16);
+  color:#f6d983;
+}
+@media(max-width:520px){
+  :root[data-theme="dark"] .theme-thumb{transform:translateX(20px)}
+}
 </style>
 </head>
 <body>
 <main class="shell">
-<header><button class="brand" id="brandButton" type="button" aria-label="Buka menu" aria-expanded="false"><span class="brand-mark">◷</span><span class="brand-name">Ritme</span></button><nav class="nav-menu" id="navMenu" hidden><button type="button" data-page="Home">Aktivitas</button><button type="button" data-page="Todo">Tugas</button></nav><div class="date-chip" id="todayLabel"></div></header>
+<header>
+  <button class="brand" id="brandButton" type="button" aria-label="Buka menu" aria-expanded="false"><span class="brand-mark">◷</span><span class="brand-name">Ritme</span></button>
+  <nav class="nav-menu" id="navMenu" hidden><button type="button" data-page="Home">Aktivitas</button><button type="button" data-page="Todo">Tugas</button></nav>
+  <div class="header-right">
+    <button class="theme-switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Ganti ke mode gelap hitam-emas" title="Mode Terang (ketuk untuk Mode Gelap Hitam-Emas)">
+      <span class="theme-track" aria-hidden="true">
+        <span class="theme-icon sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.55 1.55M17.52 17.52l1.55 1.55M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.55-1.55M17.52 6.48l1.55-1.55"/></svg></span>
+        <span class="theme-icon moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 14.3A8.5 8.5 0 0 1 9.7 3.6a8.6 8.6 0 1 0 10.7 10.7Z"/></svg></span>
+        <span class="theme-thumb"></span>
+      </span>
+    </button>
+    <div class="date-chip" id="todayLabel"></div>
+  </div>
+</header>
 <div id="pageHome">
 <section class="hero"><div class="eyebrow">Satu langkah setiap waktu</div><h1>Jalani harimu,<br>selesaikan satu per satu.</h1><p>Mulai aktivitas, ikuti batas durasinya, dan biarkan timer menyelesaikannya otomatis.</p><div class="stats"><div class="stat"><strong id="statDone">0</strong><span>Selesai</span></div><div class="stat"><strong id="statTotal">0</strong><span>Aktivitas</span></div><div class="stat"><strong id="statPercent">0%</strong><span>Progres</span></div></div><div class="progress"><div id="progressFill"></div></div></section>
 <div class="section-head"><h2 id="formTitle">Tambah aktivitas</h2></div>
@@ -169,7 +474,7 @@ header{position:relative}button.brand{background:none;border:0;padding:0;color:i
 <script>
 (() => {
 'use strict';
-const KEY_ACT = 'ritme.activities.v2', KEY_HIST = 'ritme.history.v2', KEY_LOCAL = 'ritme.localState.v1';
+const KEY_ACT = 'ritme.activities.v2', KEY_HIST = 'ritme.history.v2', KEY_LOCAL = 'ritme.localState.v1', KEY_THEME = 'ritme.theme.v1';
 const DEFAULT_CONSISTENCY = 3; // Kuning (netral)
 const RESTORE_LIMIT = 3;
 const RECOVERY_POINTS_PER_SCORE = 20;
@@ -203,6 +508,26 @@ const $ = id => document.getElementById(id);
 const read = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 };
+const getSavedTheme = () => {
+  try { return localStorage.getItem(KEY_THEME) === 'dark' ? 'dark' : 'light'; } catch { return 'light'; }
+};
+function applyTheme(theme, persist = false) {
+  const isDark = theme === 'dark';
+  if (isDark) document.documentElement.dataset.theme = 'dark';
+  else delete document.documentElement.dataset.theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isDark ? '#0b0a08' : '#eaf6ec');
+  const btn = $('themeToggle');
+  if (btn) {
+    btn.setAttribute('aria-checked', String(isDark));
+    btn.setAttribute('aria-label', isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap hitam-emas');
+    btn.setAttribute('title', isDark ? 'Mode Gelap Hitam-Emas (ketuk untuk Mode Terang)' : 'Mode Terang (ketuk untuk Mode Gelap Hitam-Emas)');
+  }
+  if (persist) {
+    try { localStorage.setItem(KEY_THEME, isDark ? 'dark' : 'light'); } catch {}
+  }
+}
+
 const makeId = (i = 0) => Date.now().toString(36) + i.toString(36) + Math.random().toString(36).slice(2, 8);
 const cleanTaskText = v => String(v ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, 120);
 const round2 = n => Math.round(n * 100) / 100;
@@ -226,24 +551,12 @@ function addActivityPoints(act, amount) {
   act.points = getPoints(act) + n;
   act.points2 = round2(getPoints2(act) + n);
 }
-function taskConsistencyGain(score) {
-  const current = clampConsistency(score);
-  if (current >= 6) return 0;
-  if (current < 4) return 0.6;
-  if (current < 5) return 0.3;
-  return 0.2;
-}
-function addTaskConsistencyProgress(act) {
-  const before = getConsistency(act);
-  const requested = taskConsistencyGain(before);
-  if (requested <= 0) return 0;
-  act.consistency = clampConsistency(before + requested);
-  return round2(act.consistency - before);
-}
-// Selesai tepat waktu: makin dekat 6, tambahannya makin kecil.
+// Api hanya naik saat aktivitas selesai, makin tinggi makin sedikit:
+// level 0-3: +0.5 turun ke +0.2 | level 3-6: +0.1 turun ke +0.05.
 function completionConsistencyGain(score) {
-  const current = clampConsistency(score);
-  return current >= 6 ? 0 : Math.max(0.05, round2((6 - current) * 0.1));
+  const c = clampConsistency(score);
+  if (c >= 6) return 0;
+  return round2(c < 3 ? 0.5 - c / 3 * 0.3 : 0.1 - (c - 3) / 3 * 0.05);
 }
 const describeConsistency = val => {
   const v = clampConsistency(val);
@@ -300,12 +613,13 @@ function getConsistencyPalette(val) {
   const t = v - lo;
   const A = CONSISTENCY_STOPS[lo];
   const B = CONSISTENCY_STOPS[lo + 1];
+  const isDark = document.documentElement.dataset.theme === 'dark';
 
   let symHsl, bgHsl, borderHsl;
   let glowStrength = 0;
-  let chipBg = 'rgba(255, 255, 255, 0.88)';
-  let chipBorder = 'var(--line)';
-  let valColor = 'var(--text)';
+  let chipBg = isDark ? 'rgba(24, 20, 12, 0.94)' : 'rgba(255, 255, 255, 0.88)';
+  let chipBorder = isDark ? 'rgba(212, 175, 55, 0.34)' : 'var(--line)';
+  let valColor = isDark ? '#f5dc8c' : 'var(--text)';
 
   if (lo < 5) {
     symHsl = mixHsl(A.sym, B.sym, t);
@@ -830,13 +1144,13 @@ function buildBackupCsv() {
       csvCell(formatConsistency(getConsistency(a))),
       csvCell(getPoints2(a))
     ].join(','));
-  const todoRows = todos.map(t => [csvCell(t.name), csvCell(t.due.replace('T', ' ')), t.done ? 'ya' : 'tidak'].join(','));
-  return [header, ...rows, TODO_SEPARATOR, 'nama tugas,deadline,selesai', ...todoRows].join('\n');
+  const todoRows = todos.map(t => [csvCell(t.name), csvCell(t.due.replace('T', ' ')), t.done ? 'ya' : 'tidak', csvCell(t.note || '')].join(','));
+  return [header, ...rows, TODO_SEPARATOR, 'nama tugas,deadline,selesai,catatan', ...todoRows].join('\n');
 }
 function parseTodoRows(rows, offset) {
   const list = [];
   for (let i = 0; i < rows.length; i++) {
-    const [rawName = '', rawDue = '', rawDone = ''] = rows[i].map(c => c.trim());
+    const [rawName = '', rawDue = '', rawDone = '', note = ''] = rows[i].map(c => c.trim());
     if (i === 0 && /^nama/i.test(rawName) && /deadline/i.test(rawDue)) continue;
     if (!rows[i].some(c => c.trim())) continue;
     const fail = what => ({ error: `Baris ${offset + i + 1}: ${what} tugas tidak valid. Restore dibatalkan.` });
@@ -853,7 +1167,7 @@ function parseTodoRows(rows, offset) {
     const [y, mo, d, h, min] = parts.map(Number);
     const date = new Date(y, mo - 1, d, h, min);
     if (date.getMonth() !== mo - 1 || date.getDate() !== d || h > 23 || min > 59) return fail('deadline');
-    list.push({ id: makeId(i), name, due: `${dayKey(date)}T${pad(h)}:${pad(min)}`, done: /^(ya|yes|true|1|selesai)$/i.test(rawDone) });
+    list.push({ id: makeId(i), name, due: `${dayKey(date)}T${pad(h)}:${pad(min)}`, done: /^(ya|yes|true|1|selesai)$/i.test(rawDone), note });
   }
   return { todos: list };
 }
@@ -1405,16 +1719,6 @@ function stateFor(id) {
   }
   return (history[dayKey(new Date())] || {})[id] || {};
 }
-function getTaskDayState(actId) {
-  for (const states of Object.values(history)) {
-    const s = states && states[actId];
-    if (s && s.startedAt && !s.completedAt) return s;
-  }
-  const key = dayKey(new Date());
-  history[key] = history[key] || {};
-  history[key][actId] = history[key][actId] || {};
-  return history[key][actId];
-}
 function expire(now) {
   let changed = false;
   let lastMsg = '';
@@ -1596,6 +1900,12 @@ function resetForm() {
   $('temporarySchedule').checked = false;
 }
 
+$('themeToggle')?.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next, true);
+  render();
+});
+
 $('activityForm').addEventListener('submit', event => {
   event.preventDefault();
   const name = $('activityName').value.trim(), time = $('activityTime').value;
@@ -1734,6 +2044,7 @@ $('restoreFile').addEventListener('change', async () => {
   if (result.todos) {
     const oldIds = todos.map(t => t.id);
     todos = result.todos;
+    todoNoteId = null; todoNoteDraft = '';
     saveTodos(); resetTodoForm(); renderTodos();
     for (const id of [...oldIds, ...todos.map(t => t.id)]) syncTodoNotification(id);
   }
@@ -1868,18 +2179,14 @@ $('tasksList').addEventListener('change', event => {
       editingTaskId = null;
       taskEditDraft = '';
     }
-    const s = getTaskDayState(act.id);
-    const prevTasks = Number(s.tasksChecked) || 0;
-    const bonus = prevTasks === 0 ? 5 : 1;
-    s.tasksChecked = prevTasks + 1;
-    addActivityPoints(act, bonus);
-
-    const consistencyGain = addTaskConsistencyProgress(act);
-    let msg = `Tugas selesai (+${bonus} poin).`;
-    if (consistencyGain > 0) {
-      msg = `Tugas selesai (+${bonus} poin). Progres keaktivan +${formatConsistency(consistencyGain)} (${describeConsistency(act.consistency)}: ${formatConsistency(act.consistency)}/6)!`;
-    } else {
-      msg = `Tugas selesai (+${bonus} poin). Keaktivan sudah maksimal 6/6.`;
+    // Bonus poin tugas maksimal 1x per hari untuk tiap aktivitas.
+    const today = dayKey(new Date());
+    const claimed = act.taskBonusDate === today || Number(history[today]?.[act.id]?.tasksChecked) > 0;
+    let msg = 'Tugas selesai. Bonus poin hari ini sudah didapat.';
+    if (!claimed) {
+      act.taskBonusDate = today;
+      addActivityPoints(act, 5);
+      msg = 'Tugas selesai (+5 poin).';
     }
 
     save();
@@ -1981,6 +2288,7 @@ $('confirmYes').addEventListener('click', () => {
   $('confirmBox').hidden = true;
   save(); render(); toast('Aktivitas dihapus.');
 });
+applyTheme(getSavedTheme(), false);
 render();
 void restoreRunningNotifications();
 setInterval(render, 250);
@@ -2011,6 +2319,7 @@ document.addEventListener('visibilitychange', () => {
 const KEY_TODO = 'ritme.todos.v1';
 let todos = read(KEY_TODO, []);
 if (!Array.isArray(todos)) todos = [];
+let todoNoteId = null, todoNoteDraft = '';
 let todoEditId = null, todoDeleteId = null, todoQueue = Promise.resolve();
 const todoDue = t => new Date(t.due).getTime();
 function saveTodos() {
@@ -2040,13 +2349,34 @@ function renderTodos() {
   const open = todos.filter(t => !t.done).length;
   $('todoSummary').textContent = `${open} belum selesai, ${todos.length - open} selesai.`;
   $('todoList').innerHTML = [...todos].sort((a, b) => a.done - b.done || todoDue(a) - todoDue(b)).map(t => {
-    const left = todoDue(t) - now;
-    const label = t.done ? 'Selesai' : left < 0 ? 'Lewat deadline' : left <= 30 * 60000 ? 'Mendekati deadline' : '';
     const when = new Date(t.due).toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     return `<article class="activity${t.done ? ' todo-done' : ''}" data-id="${esc(t.id)}">
-      <label class="todo-row"><input type="checkbox" class="task-check" ${t.done ? 'checked' : ''}><span class="activity-main"><strong class="todo-name">${esc(t.name)}</strong><br><span class="muted">${esc(when)}</span> <span class="muted${!t.done && label ? ' todo-late' : ''}">${label}</span></span></label>
-      <div class="todo-actions"><button type="button" class="secondary small" data-todo="edit">Edit</button><button type="button" class="secondary small" data-todo="delete">Hapus</button></div></article>`;
+      <label class="todo-row"><input type="checkbox" class="task-check" ${t.done ? 'checked' : ''}><span class="activity-main"><strong class="todo-name">${esc(t.name)}</strong><br><span class="muted">${esc(when)}</span> <span class="muted todo-label"></span><span class="remaining todo-countdown" style="display:block"></span></span></label>
+      <div class="todo-actions"><button type="button" class="note-btn${t.note ? ' has-note' : ''}" data-todo="note" aria-expanded="${todoNoteId === t.id}">${t.note ? 'Catatan •' : 'Catatan'}</button><button type="button" class="secondary small" data-todo="edit">Edit</button><button type="button" class="secondary small" data-todo="delete">Hapus</button></div>${todoNoteId === t.id ? `<div class="note-editor"><textarea class="note-textarea" rows="3" aria-label="Catatan tugas" placeholder="Tulis catatan tugas..."></textarea><div class="todo-actions"><button type="button" class="primary small" data-todo="note-save">Simpan</button><button type="button" class="secondary small" data-todo="note-cancel">Batal</button></div></div>` : ''}</article>`;
   }).join('') || '<p class="muted">Belum ada tugas.</p>';
+  const ta = $('todoList').querySelector('textarea');
+  if (ta) ta.value = todoNoteDraft;
+  tickTodos();
+}
+// Hanya memperbarui teks, supaya ketikan catatan tidak terganggu.
+function tickTodos() {
+  const now = Date.now();
+  for (const card of $('todoList').querySelectorAll('article[data-id]')) {
+    const t = todos.find(x => x.id === card.dataset.id);
+    if (!t) continue;
+    const left = todoDue(t) - now;
+    const urgent = !t.done && left <= 30 * 60000;
+    const label = card.querySelector('.todo-label');
+    label.textContent = t.done ? 'Selesai' : left <= 0 ? 'Lewat deadline' : urgent ? 'Mendekati deadline' : '';
+    label.classList.toggle('todo-late', urgent);
+    const sec = left > 0 ? Math.ceil(left / 1000) : Math.floor(-left / 1000);
+    const days = Math.floor(sec / 86400);
+    const cd = card.querySelector('.todo-countdown');
+    cd.hidden = t.done;
+    cd.style.display = t.done ? 'none' : 'block';
+    cd.textContent = `${left > 0 ? 'Sisa' : 'Terlewat'} ${days ? `${days} hari ` : ''}${hms(sec % 86400)}`;
+    cd.classList.toggle('todo-late', urgent);
+  }
 }
 function resetTodoForm() {
   todoEditId = null;
@@ -2080,15 +2410,31 @@ $('todoForm').addEventListener('submit', event => {
 $('todoCancel').addEventListener('click', resetTodoForm);
 $('todoList').addEventListener('change', event => {
   const t = todos.find(x => x.id === event.target.closest('article')?.dataset.id);
-  if (!t) return;
+  if (!t || !event.target.matches('.task-check')) return;
   t.done = event.target.checked;
   saveTodos(); renderTodos(); syncTodoNotification(t.id, { ask: true, immediate: true });
+});
+$('todoList').addEventListener('input', event => {
+  if (event.target.matches('textarea')) todoNoteDraft = event.target.value;
 });
 $('todoList').addEventListener('click', event => {
   const button = event.target.closest('button[data-todo]');
   const t = button && todos.find(x => x.id === button.closest('article').dataset.id);
   if (!t) return;
-  if (button.dataset.todo === 'edit') {
+  const action = button.dataset.todo;
+  if (action.startsWith('note')) {
+    if (action === 'note-save') {
+      t.note = todoNoteDraft.replace(/\r\n?/g, '\n').trim();
+      saveTodos();
+      toast('Catatan disimpan.');
+    }
+    todoNoteId = action === 'note' && todoNoteId !== t.id ? t.id : null;
+    todoNoteDraft = todoNoteId ? t.note || '' : '';
+    renderTodos();
+    $('todoList').querySelector('textarea')?.focus();
+    return;
+  }
+  if (action === 'edit') {
     todoEditId = t.id;
     $('todoName').value = t.name;
     [$('todoDate').value, $('todoTime').value] = t.due.split('T');
@@ -2124,7 +2470,7 @@ document.addEventListener('click', event => {
 });
 showPage('Home');
 for (const t of todos) syncTodoNotification(t.id);
-setInterval(() => { if (!$('pageTodo').hidden) renderTodos(); }, 30000);
+setInterval(() => { if (!$('pageTodo').hidden) tickTodos(); }, 1000);
 })();
 </script>
 </body>
